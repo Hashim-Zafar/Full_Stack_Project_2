@@ -1,0 +1,67 @@
+@import 'tailwindcss';
+
+/* Tailwind scans the members' folders too, not just app/. */
+@source '../Hashim/frontend';
+@source '../Shahab/frontend';
+@source '../Bilal/frontend';
+@source '../shared/frontend';
+
+/* ─── Velora design tokens ───────────────────────────────────────────── */
+@theme {
+  --color-canvas: #faf8f5;
+  --color-ink: #17131c;
+  --color-muted: #6f6875;
+  --color-line: #ebe5dd;
+  --color-sand: #f4efe8;
+  --color-brand: #6d28d9;
+  --color-brand-soft: #f3edfe;
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-danger: #b91c1c;
+
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius-card: 1.25rem;
+  --shadow-soft: 0 1px 2px rgb(23 19 28 / 0.04), 0 8px 24px -12px rgb(23 19 28 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(23 19 28 / 0.05), 0 24px 48px -20px rgb(23 19 28 / 0.25);
+
+  --animate-fade-in: fade-in 180ms ease-out;
+  --animate-slide-up: slide-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; }
+  body { @apply bg-canvas text-ink font-sans; }
+  h1, h2, h3 { @apply font-display tracking-tight; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand; }
+  ::selection { @apply bg-brand-soft; }
+}
+
+/* A salon "cover" when no photo is uploaded: layered gradients from the salon's accent colour. */
+.salon-cover {
+  background:
+    radial-gradient(120% 90% at 10% 10%, color-mix(in oklab, var(--accent) 85%, white) 0%, transparent 55%),
+    radial-gradient(90% 120% at 100% 100%, color-mix(in oklab, var(--accent) 70%, black) 0%, transparent 60%),
+    linear-gradient(135deg, var(--accent), color-mix(in oklab, var(--accent) 40%, #f4efe8));
+}
+.salon-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgb(255 255 255 / 0.18) 1px, transparent 1px);
+  background-size: 14px 14px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+
+.scrollbar-none { scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }

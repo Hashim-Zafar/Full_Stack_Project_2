@@ -54,7 +54,7 @@ const H = (h: number, m = 0) => h * 60 + m;
 const SALONS: SalonSeed[] = [
   {
     key: 'glow-studio', name: 'Glow Studio', tagline: 'Hair, nails and skin in the heart of F-7', city: 'Islamabad', area: 'F-7 Markaz',
-    address: 'Plot 12, Jinnah Super, F-7 Markaz', accent: '#7c3aed', hours: [H(10), H(21), [H(12), H(18)]],
+    address: 'Plot 12, Jinnah Super', accent: '#7c3aed', hours: [H(10), H(21), [H(12), H(18)]],
     description: 'A bright, modern studio known for precision cuts, glossy colour and long-lasting gel nails. Our senior team trained in Dubai and London.',
     services: [
       ['hair', 'Ladies Haircut & Blow-dry', 60, 3500, 10], ['hair', 'Root Colour', 90, 6500, 15], ['hair', 'Keratin Treatment', 150, 18000, 15],
@@ -70,7 +70,7 @@ const SALONS: SalonSeed[] = [
   },
   {
     key: 'gentlemens-chair', name: "The Gentlemen's Chair", tagline: 'Classic barbering, hot towels, sharp fades', city: 'Islamabad', area: 'Blue Area',
-    address: 'Ground Floor, Saeed Plaza, Blue Area', accent: '#0f766e', hours: [H(11), H(22)],
+    address: 'Ground Floor, Saeed Plaza', accent: '#0f766e', hours: [H(11), H(22)],
     description: 'Old-school barbershop with a modern edge. Walk out with a sharp fade and a proper hot-towel shave.',
     services: [
       ['barber', 'Haircut', 30, 1200, 5], ['barber', 'Skin Fade', 45, 1800, 5], ['barber', 'Beard Trim & Shape', 20, 800],
@@ -84,7 +84,7 @@ const SALONS: SalonSeed[] = [
   },
   {
     key: 'lotus-day-spa', name: 'Lotus Day Spa', tagline: 'Slow down. Breathe. Restore.', city: 'Lahore', area: 'Gulberg III',
-    address: '45-C, Main Boulevard, Gulberg III', accent: '#b45309', hours: [H(10), H(20), [H(12), H(20)]],
+    address: '45-C, Main Boulevard', accent: '#b45309', hours: [H(10), H(20), [H(12), H(20)]],
     description: 'A calm urban retreat offering signature massages, hammam rituals and results-driven facials.',
     services: [
       ['massage', 'Swedish Massage (60 min)', 60, 7000, 15], ['massage', 'Deep Tissue Massage', 90, 9500, 15],
@@ -99,7 +99,7 @@ const SALONS: SalonSeed[] = [
   },
   {
     key: 'nail-theory', name: 'Nail Theory', tagline: 'Gel, acrylics and nail art that lasts', city: 'Lahore', area: 'DHA Phase 5',
-    address: '88-CCA, DHA Phase 5', accent: '#be123c', hours: [H(11), H(21)],
+    address: '88-CCA, Commercial Area', accent: '#be123c', hours: [H(11), H(21)],
     description: 'Specialist nail bar. Hygienic single-use tools, 300+ gel shades and award-winning nail artists.',
     services: [
       ['nails', 'Classic Manicure', 30, 1800], ['nails', 'Gel Manicure', 45, 2800, 5], ['nails', 'Acrylic Full Set', 90, 6000, 10],
@@ -112,7 +112,7 @@ const SALONS: SalonSeed[] = [
   },
   {
     key: 'brow-lash-bar', name: 'Brow & Lash Bar', tagline: 'Defined brows, lifted lashes', city: 'Karachi', area: 'Clifton',
-    address: 'Shop 4, Dolmen Mall, Clifton', accent: '#6d28d9', hours: [H(12), H(22), [H(14), H(22)]],
+    address: 'Shop 4, Dolmen Mall', accent: '#6d28d9', hours: [H(12), H(22), [H(14), H(22)]],
     description: 'Karachi\'s brow and lash specialists — threading, lamination, lifts and lash extensions.',
     services: [
       ['brows-lashes', 'Eyebrow Threading', 15, 500], ['brows-lashes', 'Brow Lamination', 45, 4500, 5],
@@ -127,7 +127,7 @@ const SALONS: SalonSeed[] = [
   },
   {
     key: 'mehndi-makeup-house', name: 'Mehndi & Makeup House', tagline: 'Bridal and party glam since 2012', city: 'Karachi', area: 'DHA Phase 6',
-    address: '23-Bukhari Commercial, DHA Phase 6', accent: '#a21caf', hours: [H(11), H(21)],
+    address: '23 Bukhari Commercial', accent: '#a21caf', hours: [H(11), H(21)],
     description: 'Bridal, nikkah and party makeup by senior artists, with hairstyling and airbrush finishes.',
     services: [
       ['makeup', 'Party Makeup + Hairstyle', 120, 15000, 15], ['makeup', 'Nikkah Makeup', 150, 35000, 30],
@@ -140,7 +140,7 @@ const SALONS: SalonSeed[] = [
   },
   {
     key: 'fade-factory', name: 'Fade Factory', tagline: 'Fresh fades, fast', city: 'Rawalpindi', area: 'Saddar',
-    address: 'Bank Road, Saddar', accent: '#1d4ed8', hours: [H(10), H(22), [H(12), H(20)]],
+    address: 'Bank Road', accent: '#1d4ed8', hours: [H(10), H(22), [H(12), H(20)]],
     description: 'Quick, precise and affordable. Book a fade on your lunch break.',
     services: [
       ['barber', 'Fade Haircut', 30, 900, 5], ['barber', 'Kids Haircut', 20, 600], ['barber', 'Beard Line-up', 15, 400],
@@ -154,7 +154,7 @@ const SALONS: SalonSeed[] = [
   },
   {
     key: 'serene-skin', name: 'Serene Skin Clinic', tagline: 'Clinical results, spa comfort', city: 'Islamabad', area: 'E-11',
-    address: 'Executive Complex, E-11/2', accent: '#0e7490', hours: [H(10), H(19)],
+    address: 'Executive Complex, Street 4', accent: '#0e7490', hours: [H(10), H(19)],
     description: 'Dermatologist-led treatments: HydraFacials, chemical peels and laser hair removal.',
     services: [
       ['skin', 'HydraFacial', 60, 12000, 15], ['skin', 'Chemical Peel', 45, 9000, 15], ['hair-removal', 'Laser — Underarms', 20, 4000, 10],

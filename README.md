@@ -1,10 +1,20 @@
-# SkillHarbor — Digital Marketplace for Local Service Providers
+# Velora — multi-tenant salon booking platform
 
-A full-stack university lab project connecting customers with independent local professionals. Browse electricians, tutors, photographers, designers, mechanics and home-repair providers; compare profiles, request service quotations, schedule appointments, exchange messages, submit reviews and simulate payments.
+A Fresha-style SaaS built for the Full Stack Web Development lab (Air University).
+Customers discover salons, spas and barbers and book multi-service appointments with live availability.
+Salons register themselves, publish a service menu, manage their team's shifts and leave, run a calendar,
+and get analytics. Everything is isolated per salon (multi-tenancy) and protected by role-based access.
 
-## Run the complete demo
+| | |
+|---|---|
+| **Frontend** | Next.js 16 (App Router, React 19), Tailwind CSS 4 |
+| **Backend** | NestJS 11 modular monolith, REST, Zod validation |
+| **Database** | PostgreSQL (Supabase) via Drizzle ORM; embedded PGlite for demo/tests |
+| **Auth** | Google OAuth through Supabase Auth (JWT verified with JWKS), demo personas |
+| **Email** | Resend, through a transactional outbox with retries |
+| **AI** | Claude Haiku assistant with five layers of guardrails |
 
-Node.js 24 LTS recommended. No external API key or database account is required in demo mode.
+## Run it (no accounts needed)
 
 ```bash
 npm ci
@@ -12,59 +22,83 @@ cp .env.example .env
 npm run dev
 ```
 
-- Web: http://localhost:3000
-- API: http://127.0.0.1:3001/api
-- Health: http://127.0.0.1:3001/api/health
-- Accounts are fictional. On **Sign in**, select Customer or Provider. The provider demo is Adeel Khan (electrician). The embedded PostgreSQL engine PGlite applies the same migrations as the Supabase PostgreSQL deployment. Data persists in .demo-db; restarting the API invalidates old demo tokens (sign in again).
+- Web: http://localhost:3000 — click **Sign in** and pick a demo persona
+  (customer Ayesha, salon owner Sana, or stylist Hira).
+- API: http://127.0.0.1:3001/api/health
 
-### Demonstration sequence
-
-1. Sign in as Customer; explore providers, filter, compare and request recommendations.
-2. Open Adeel Khan's profile and request a quotation with a title, details and budget.
-3. Switch to Provider from Account. Open Jobs and send a quote with duration and price. Exchange messages.
-4. Switch to Customer, accept the quotation, choose a weekday and an available time, confirm the appointment and simulate payment.
-5. Switch to Provider and mark the job completed. Switch back to Customer to review it.
-6. Review appears on the public profile and affects aggregate rating. The provider may reply. For cancellation, start another service request; cancelling a paid booking records a simulated refund.
-7. Provider dashboard shows jobs, schedule settings and simulated income. No real funds or payment details are collected.
-
-## Connect Supabase and Google sign-in
-
-Copy your own credentials to a local .env (never commit that file). The application accepts DATABASE_URL for runtime, DIRECT_DATABASE_URL for migrations, SUPABASE_URL, SUPABASE_ANON_KEY (a publishable or legacy anon key), and CORS_ORIGINS (comma-separated origins). Disable demo mode by setting DEMO_MODE=false and NEXT_PUBLIC_DEMO_MODE=false or providing a real DATABASE_URL. You can also use the NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY aliases. Only the publishable/anon key and URL are forwarded into the browser; the database credentials stay server-only.
-
-Runtime uses the transaction pooler connection (port 6543); migrations prefer the direct/session pooler URI (5432). Credentials containing reserved URI characters must be URL-encoded. Supabase connections use TLS certificate verification. If the database password was disclosed, rotate it in Supabase before running these commands.
-
-If Node reports `SELF_SIGNED_CERT_IN_CHAIN`, download the server root certificate from Supabase Database Settings and save it as `prod-supabase.cer` next to package.json. Alternatively set `SUPABASE_CA_FILE` to its path in .env. Restart the API. Both runtime and migration connections keep TLS verification enabled.
-
-SkillHarbor uses its own **skillharbor** database schema and **skillharbor_migrations** migration history instead of public tables. The initial migration creates only those namespaces and does not drop, rename or modify unrelated objects, including existing Nailora tables. If you previously ran the original local demo, the older public demo data remains untouched, and the new isolated schema is seeded independently. In real mode no fictional providers are seeded. Review the SQL before applying it and use an empty project if you want fully separate Auth accounts.
-
-```bash
-npm run db:check
-npm run db:migrate
-npm run db:check
-npm run dev
-```
-
-Enable Google in Supabase Auth and configure the Google OAuth client; use the exact callback URL displayed by Supabase in the Google console. Add http://localhost:3000/account to Supabase Auth's redirect URL list. The first real login lets the user choose a role. Providers must create a listing in their dashboard. Do not include database credentials in NEXT_PUBLIC variables or expose the private skillharbor schema via the Data API.
-
-## AI recommendations
-
-Set ANTHROPIC_API_KEY on the server to optionally rerank the five highest scoring catalog results. ANTHROPIC_MODEL defaults to claude-haiku-5-5, which uses low effort, disabled thinking and a 400-output-token limit. Set ANTHROPIC_WORKSPACE_ID if your developer API key requires a workspace. No private messages or client identities are transmitted. The deterministic personalized matching engine works without credentials and clearly identifies the mode. It scores location, skill text, budget, average ratings and past provider views/requests.
-
-## Team ownership
-
-- **Hashim:** service request lifecycle, quotations, mutually exclusive booking, cancellation/rescheduling, simulated payment and corresponding UI.
-- **Shahab:** provider profiles, working schedules, directory filters, comparison, provider dashboard and corresponding UI.
-- **Bilal:** Supabase/Google authentication, identity/role guards, messaging, verified reviews and AI recommendations, with account and engagement UI.
-- Shared: one NestJS API, one Next.js application, one Drizzle schema/migration set and common infrastructure.
-
-See [Architecture](docs/ARCHITECTURE.md), [Demo and testing](docs/ROADMAP.md), and the individual member READMEs for responsibilities and Claude whiteboard prompts.
+Demo mode runs a real PostgreSQL engine (PGlite) in-process with the same migrations as Supabase, seeded
+with 8 fictional salons in 4 cities. Data persists in `.demo-db/`; delete that folder to reset.
 
 ## Checks
 
 ```bash
-npm run typecheck
-npm run build
-npm test
+npm run typecheck   # frontend + backend TypeScript
+npm test            # 10 unit tests + 7 end-to-end API tests (incl. a concurrent double-booking race)
+npm run build       # production builds of API and web
 ```
 
-Tests exercise the local PostgreSQL engine and actual NestJS HTTP endpoints. Real Supabase, Google's OAuth configuration, and optional Haiku call require your own credentials and are not covered by the local test suite.
+## Feature map
+
+**Customers:** search with category / city / rating / sort filters · salon pages with menu, team, hours and
+verified reviews · multi-service cart (up to 6) · choose a professional per service or "any" · live time slots
+across 14 days · booking confirmation + reminder emails · cancel and reschedule within the salon's notice
+window · waitlist for full days · verified reviews · favourites · AI assistant.
+
+**Salons:** self-service registration (draft → launch checklist → publish) · dynamic services under platform
+categories · team with specialisations, weekly shifts and split shifts · leave and blocked time ·
+day calendar per professional · complete / no-show / reschedule / emergency cancel (client emailed) ·
+client directory with history and private notes · analytics (revenue, utilisation, top services,
+no-show and cancellation rates) · review replies · team logins with owner / manager / staff roles ·
+email delivery log · booking policy (slot interval, minimum notice, booking window, cancellation notice).
+
+## Engineering highlights (for the viva)
+
+1. **Double booking is impossible, not just unlikely.** Three layers: availability re-checked inside the
+   transaction → per-professional PostgreSQL advisory locks (taken in sorted order, so no deadlocks) →
+   an `EXCLUDE USING gist` constraint on `(staff_id, tstzrange(starts_at, blocked_until))`.
+   The e2e test fires two simultaneous bookings for the same slot and asserts exactly one 201 and one 409.
+2. **Availability engine** is a pure function (constraint satisfaction with backtracking DFS) that chains
+   several services back to back, honours specialisations, shifts, leave, clean-up buffers and requested
+   professionals, and load-balances "any professional". Unit-tested without a database.
+3. **Transactional outbox** for email: notifications are inserted in the same transaction as the booking
+   change, then a worker delivers them with `FOR UPDATE SKIP LOCKED`, exponential backoff and Resend
+   idempotency keys. No email for a rolled-back booking, no lost email when Resend is down.
+4. **Multi-tenancy enforced in three places:** `SalonAccessGuard` on every `/manage/salons/:salonId/*`
+   route, `salon_id` scoping in every query, and composite foreign keys such as
+   `(salon_id, staff_id) → staff(salon_id, id)` so the database itself rejects cross-salon links.
+5. **Idempotent checkout:** each checkout sends an `idempotencyKey`; a retried "Confirm" returns the same booking.
+6. **AI guardrails:** input limits + rate limit → prompt-injection screen → Haiku scope classifier with a
+   strict JSON schema → read-only tools over public data only → output screen (canary leak detection,
+   link allow-list). Falls back to a rule-based assistant without an API key.
+7. **Time zones done properly:** schedules are local wall-clock minutes in the salon's IANA zone, bookings are
+   UTC instants, conversion handles daylight saving (tested with Europe/London).
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/VIVA_WHITEBOARDS.md](docs/VIVA_WHITEBOARDS.md).
+
+## Team ownership
+
+| Member | Module | Backend | Frontend |
+|---|---|---|---|
+| **Hashim** | Booking engine | `Hashim/backend` — availability engine, booking lifecycle, waitlist, outbox, reminders | booking flow, time picker, my bookings, booking detail, salon calendar, appointments, email log |
+| **Shahab** | Salon management | `Shahab/backend` — onboarding/publishing, services, team, shifts, leave, clients, analytics | business pages, registration wizard, dashboard shell, overview, services, team & hours, time off, clients, settings |
+| **Bilal** | Identity & customer experience | `Bilal/backend` — Google/demo auth, tenant role guards, memberships, marketplace search, reviews, favourites, AI assistant | session, login, account, home, search, salon page, favourites, review dialog, chatbot, dashboard reviews & team access |
+
+`app/` only contains thin route files; `shared/` holds infrastructure used by everyone (DB connection,
+migrations, seed, time-zone helpers, UI kit, API client). Each member's README lists their files, endpoints
+and viva prompts.
+
+## Real mode: Supabase, Google and Resend
+
+1. Create a Supabase project. In `.env` set `DEMO_MODE=false`, `NEXT_PUBLIC_DEMO_MODE=false`,
+   `DATABASE_URL` (pooler, port 6543), `DIRECT_DATABASE_URL` (port 5432), `SUPABASE_URL` and
+   `SUPABASE_ANON_KEY` (publishable key).
+2. `npm run db:check && npm run db:migrate`. Tables live in the `velora` schema, so the old Nailora
+   and SkillHarbor tables are untouched. Platform categories are inserted automatically on API start.
+3. Supabase → Authentication → Providers → Google: add your Google OAuth client. Add
+   `http://localhost:3000/login` to the redirect URL allow-list.
+4. Optional: `RESEND_API_KEY` + `EMAIL_FROM` (verify a domain in Resend to email anyone),
+   `ANTHROPIC_API_KEY` for the Claude assistant.
+5. First Google sign-in creates the profile. Go to **For business → Register** to create a salon.
+
+If Node reports `SELF_SIGNED_CERT_IN_CHAIN`, download the Supabase root certificate and save it as
+`prod-supabase.cer` next to `package.json` (or set `SUPABASE_CA_FILE`).

@@ -67,6 +67,9 @@ test('marketplace: search, filters and salon page', async () => {
   assert.ok(page.categories.length >= 3);
   assert.equal(page.team.length, 4);
   await call('GET', '/marketplace/salons/does-not-exist', { status: 404 });
+  const categories = await get('/marketplace/categories');
+  assert.equal(categories.find((c) => c.slug === 'barber').salonCount, 2);
+  assert.ok((await get('/marketplace/cities')).some((c) => c.city === 'Karachi'));
 });
 
 test('multi-tenancy: members only reach their own salon, with role checks', async () => {

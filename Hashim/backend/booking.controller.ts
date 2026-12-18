@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Header, NotFoundException, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, NotFoundException, Param, Post, Query } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
 import { ZodPipe, uuidParam } from '../../shared/http/zod.pipe';
@@ -133,10 +133,9 @@ export class SalonBookingsController {
 
   @Get('notifications/:notificationId/preview')
   @SalonRole('manager')
-  @Header('Content-Type', 'text/html; charset=utf-8')
   async preview(@CurrentSalon() salon: SalonAccess, @Param('notificationId', uuidParam) id: string) {
     const html = await this.outbox.preview(salon.salonId, id);
     if (!html) throw new NotFoundException();
-    return html;
+    return { html };
   }
 }

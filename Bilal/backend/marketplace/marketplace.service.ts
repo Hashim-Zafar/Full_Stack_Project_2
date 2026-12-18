@@ -150,7 +150,7 @@ export class MarketplaceService {
       .select({
         id: categories.id, slug: categories.slug, name: categories.name, description: categories.description, icon: categories.icon,
         salonCount: sql<number>`(select count(distinct s.salon_id)::int from ${services} s join ${salons} sa on sa.id = s.salon_id
-                                 where s.category_id = ${categories.id} and s.is_active and sa.status = 'published')`,
+                                 where s.category_id = ${categories}.id and s.is_active and sa.status = 'published')`,
       })
       .from(categories)
       .orderBy(asc(categories.sortOrder));
