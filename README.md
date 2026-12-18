@@ -46,7 +46,7 @@ Enable Google in Supabase Auth and configure the Google OAuth client; use the ex
 
 ## AI recommendations
 
-Set ANTHROPIC_API_KEY and ANTHROPIC_MODEL (an available Haiku model ID) on the server to optionally rerank the five highest scoring catalog results. No private messages or client identities are transmitted. The deterministic personalized matching engine works without credentials and clearly identifies the mode. It scores location, skill text, budget, average ratings and past provider views/requests.
+Set ANTHROPIC_API_KEY on the server to optionally rerank the five highest scoring catalog results. ANTHROPIC_MODEL defaults to claude-haiku-5-5, which uses low effort, disabled thinking and a 400-output-token limit. Set ANTHROPIC_WORKSPACE_ID if your developer API key requires a workspace. No private messages or client identities are transmitted. The deterministic personalized matching engine works without credentials and clearly identifies the mode. It scores location, skill text, budget, average ratings and past provider views/requests.
 
 ## Team ownership
 

@@ -13,3 +13,13 @@ test('CORS accepts comma-separated origins only', () => {
   assert.throws(()=>allowedOrigins({CORS_ORIGINS:'https://example.com/private'}));
   assert.throws(()=>allowedOrigins({CORS_ORIGINS:'*'}));
 });
+test('Haiku 5.5 ranking request uses low effort and no sampling parameters', () => {
+  const { rankingRequest, anthropicHeaders, DEFAULT_ANTHROPIC_MODEL } = require('../dist/api/Bilal/backend/engagement/anthropic.js');
+  const body = rankingRequest(DEFAULT_ANTHROPIC_MODEL, '{"candidates":[]}');
+  assert.equal(body.model, 'claude-haiku-5-5');
+  assert.equal(body.max_tokens, 400);
+  assert.equal(body.output_config.effort,'low');
+  assert.equal(body.thinking.type,'disabled');
+  assert.ok(!('temperature' in body) && !('top_p' in body));
+  assert.equal(anthropicHeaders('test-key','wrkspc_example')['anthropic-workspace-id'],'wrkspc_example');
+});
