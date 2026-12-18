@@ -16,7 +16,7 @@
     "start:api": "node dist/api/server/main.js",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.server.json",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:migrate": "ts-node --project tsconfig.server.json server/migrate.ts",
     "test": "npm run build:api && node --test tests/*.test.cjs",
     "db:check": "node scripts/db-check.cjs"
   },

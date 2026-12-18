@@ -23,3 +23,23 @@ test('Haiku 5.5 ranking request uses low effort and no sampling parameters', () 
   assert.ok(!('temperature' in body) && !('top_p' in body));
   assert.equal(anthropicHeaders('test-key','wrkspc_example')['anthropic-workspace-id'],'wrkspc_example');
 });
+test('Supabase pooler connections verify certificates on both ports', t => {
+  const { databaseTls } = require('../dist/api/shared/db/tls.js');
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'skillharbor-ca-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'root.cer');
+  const ca = require('node:tls').rootCertificates[0];
+  for (const port of [5432, 6543]) {
+    const url = 'postgres://example.pooler.supabase.com:' + port + '/postgres';
+    fs.writeFileSync(file, ca);
+    const { ssl } = databaseTls(url, file);
+    assert.equal(ssl.rejectUnauthorized, true);
+    const { X509Certificate } = require('node:crypto');
+    assert.equal(new X509Certificate(ssl.ca).fingerprint256, new X509Certificate(ca).fingerprint256);
+    fs.writeFileSync(file, 'invalid');
+    assert.throws(() => databaseTls(url, file));
+  }
+  assert.deepEqual(databaseTls('postgres://localhost/test', file), {});
+});

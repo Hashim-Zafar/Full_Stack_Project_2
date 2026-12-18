@@ -1,3 +1,4 @@
+import { databaseTls } from './tls';
 import { Global, Inject, Injectable, Module, OnApplicationShutdown } from '@nestjs/common';
 import { PGlite } from '@electric-sql/pglite';
 import { drizzle as localDrizzle } from 'drizzle-orm/pglite';
@@ -16,10 +17,16 @@ export const DB = Symbol('DB');
 export const demoEnabled = () => process.env.DEMO_MODE === 'true' && process.env.NODE_ENV !== 'production' && !process.env.DATABASE_URL;
 const migrationOptions = { migrationsFolder: resolve('drizzle'), migrationsSchema: MIGRATIONS_SCHEMA, migrationsTable: '__drizzle_migrations' };
 function connection(url: string, max = 10) {
-  const host = new URL(url).hostname;
-  const supabase = host.endsWith('.supabase.com') || host.endsWith('.supabase.co');
-  return postgres(url, { prepare: false, max, connect_timeout: 10, ...(supabase ? { ssl: 'verify-full' as const } : {}) });
+  return postgres(url, { prepare: false, max, connect_timeout: 10, ...databaseTls(url) });
 }
+export async function migrateDatabase(url: string) {
+  const migrationUrl = url;
+  if (new URL(migrationUrl).port === '6543') throw new Error('Use DIRECT_DATABASE_URL (direct/session pooler) for migrations.');
+  const migrationClient = connection(migrationUrl, 1);
+  try { await migrate(drizzle(migrationClient, { schema }), migrationOptions); }
+  finally { await migrationClient.end(); }
+}
+
 @Injectable()
 class Connection implements OnApplicationShutdown {
   db!: Database;
@@ -28,11 +35,7 @@ class Connection implements OnApplicationShutdown {
     if (process.env.DATABASE_URL) {
       // Migrations need a direct/session connection, not a transaction pooler.
       if (process.env.RUN_MIGRATIONS === 'true') {
-        const migrationUrl = process.env.DIRECT_DATABASE_URL || process.env.DATABASE_URL;
-        if (new URL(migrationUrl).port === '6543') throw new Error('Use DIRECT_DATABASE_URL (direct/session pooler) for migrations.');
-        const migrationClient = connection(migrationUrl, 1);
-        try { await migrate(drizzle(migrationClient, { schema }), migrationOptions); }
-        finally { await migrationClient.end(); }
+        await migrateDatabase(process.env.DIRECT_DATABASE_URL || process.env.DATABASE_URL);
       }
       const client = connection(process.env.DATABASE_URL);
       const database = drizzle(client, { schema });

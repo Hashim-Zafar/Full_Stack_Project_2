@@ -33,6 +33,8 @@ Copy your own credentials to a local .env (never commit that file). The applicat
 
 Runtime uses the transaction pooler connection (port 6543); migrations prefer the direct/session pooler URI (5432). Credentials containing reserved URI characters must be URL-encoded. Supabase connections use TLS certificate verification. If the database password was disclosed, rotate it in Supabase before running these commands.
 
+If Node reports `SELF_SIGNED_CERT_IN_CHAIN`, download the server root certificate from Supabase Database Settings and save it as `prod-supabase.cer` next to package.json. Alternatively set `SUPABASE_CA_FILE` to its path in .env. Restart the API. Both runtime and migration connections keep TLS verification enabled.
+
 SkillHarbor uses its own **skillharbor** database schema and **skillharbor_migrations** migration history instead of public tables. The initial migration creates only those namespaces and does not drop, rename or modify unrelated objects, including existing Nailora tables. If you previously ran the original local demo, the older public demo data remains untouched, and the new isolated schema is seeded independently. In real mode no fictional providers are seeded. Review the SQL before applying it and use an empty project if you want fully separate Auth accounts.
 
 ```bash

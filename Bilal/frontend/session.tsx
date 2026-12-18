@@ -1,14 +1,26 @@
 'use client';
-import { createContext,useContext,useEffect,useMemo,useState,ReactNode,useCallback } from 'react';
+import { createContext,useContext,useEffect,useState,ReactNode,useCallback } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { api,errorText } from '../../shared/frontend/api';
 import { Identity,Role } from '../../shared/frontend/types';
 type Session={identity:Identity|null;token:string|null;loading:boolean;error:string;demo:boolean;googleReady:boolean;demoLogin:(role:Role)=>Promise<void>;googleLogin:()=>Promise<void>;logout:()=>Promise<void>;register:(name:string,role:Role)=>Promise<void>};
 const Context=createContext<Session|null>(null);
+function browserClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (typeof window === 'undefined' || !url || !key) return null;
+  const browser = window as Window & { skillHarborAuth?: ReturnType<typeof makeClient> };
+  return browser.skillHarborAuth ??= makeClient(url, key);
+}
+
+function makeClient(url: string, key: string) {
+  return createClient(url, key, { auth: { flowType: 'pkce' } });
+}
+
 export function SessionProvider({children}:{children:ReactNode}){
   const [identity,setIdentity]=useState<Identity|null>(null),[token,setToken]=useState<string|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState('');
   const demo=process.env.NEXT_PUBLIC_DEMO_MODE==='true';
-  const supabase=useMemo(()=>{const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;return url&&key?createClient(url,key,{auth:{flowType:'pkce'}}):null},[]);
+  const supabase = demo ? null : browserClient();
   const load=useCallback(async(t:string|null)=>{setLoading(true);setError('');setToken(t);try{setIdentity(t?await api<Identity>('/auth/me',{token:t}):null)}catch(e){setIdentity(null);setToken(null);setError(errorText(e));localStorage.removeItem('skillharbor-demo-token')}finally{setLoading(false)}},[]);
   useEffect(()=>{
     if(demo){void load(localStorage.getItem('skillharbor-demo-token'));return;}

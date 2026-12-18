@@ -3,6 +3,7 @@ import { publicSupabaseConfig } from './shared/config/environment';
 
 const supabase = publicSupabaseConfig();
 const config: NextConfig = {
+  turbopack: { root: process.cwd() },
   env: {
     NEXT_PUBLIC_SUPABASE_URL: supabase.url,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: supabase.key,
