@@ -12,6 +12,18 @@
     "emitDecoratorMetadata": true,
     "sourceMap": true
   },
-  "include": ["server/**/*.ts", "Hashim/backend/**/*.ts", "Shahab/backend/**/*.ts", "Bilal/backend/**/*.ts", "shared/**/*.ts"],
-  "exclude": ["node_modules", "dist", "app", "**/frontend/**"]
+  "include": [
+    "server/**/*.ts",
+    "Hashim/backend/**/*.ts",
+    "Shahab/backend/**/*.ts",
+    "Bilal/backend/**/*.ts",
+    "shared/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "app",
+    "**/frontend/**",
+    "shared/frontend/**"
+  ]
 }

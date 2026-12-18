@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2017",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": false,
     "skipLibCheck": true,
     "strict": true,
@@ -13,8 +17,31 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
-    "plugins": [{"name": "next"}]
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ]
   },
-  "include": ["next-env.d.ts", "app/**/*.ts", "app/**/*.tsx", "Hashim/frontend/**/*.ts", "Hashim/frontend/**/*.tsx", "Shahab/frontend/**/*.ts", "Shahab/frontend/**/*.tsx", "Bilal/frontend/**/*.ts", "Bilal/frontend/**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
-  "exclude": ["node_modules", "dist", "server", "**/backend/**"]
+  "include": [
+    "next-env.d.ts",
+    "app/**/*.ts",
+    "app/**/*.tsx",
+    "Hashim/frontend/**/*.ts",
+    "Hashim/frontend/**/*.tsx",
+    "Shahab/frontend/**/*.ts",
+    "Shahab/frontend/**/*.tsx",
+    "Bilal/frontend/**/*.ts",
+    "Bilal/frontend/**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "shared/frontend/**/*.ts",
+    "shared/frontend/**/*.tsx"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "server",
+    "**/backend/**"
+  ]
 }

@@ -2,7 +2,9 @@
   "name": "full-stack-project-2",
   "version": "0.1.0",
   "private": true,
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "concurrently -k -n web,api \"npm:dev:web\" \"npm:dev:api\"",
     "dev:web": "next dev",
@@ -12,9 +14,13 @@
     "build:web": "next build",
     "start:web": "next start",
     "start:api": "node dist/api/server/main.js",
-    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.server.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.server.json",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "test": "npm run build:api && node --test tests/*.test.cjs"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
     "@nestjs/platform-express": "^11.0.0",
@@ -22,6 +28,7 @@
     "@supabase/supabase-js": "^2.95.0",
     "dotenv": "^17.0.0",
     "drizzle-orm": "^0.45.0",
+    "lucide-react": "^1.94.0",
     "next": "^16.0.0",
     "postgres": "^3.4.0",
     "react": "^19.2.0",

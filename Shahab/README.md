@@ -1,15 +1,11 @@
-# Shahab — Salon operations
+# Shahab — Professional marketplace and provider management
 
-## Owns
-- Frontend: register salon, salon dashboard layout and metrics, service/staff forms, specialist assignments, weekly schedule, leave/time-off entry, client-history directory.
-- Backend: multi-tenant salon registration and administration, catalog CRUD, staff skills, shift and exception management, public catalog read service, customer metrics.
-- Schema: salons, categories, services, staff, staff_services, weekly_shifts, time_off.
-- Tests: salon isolation, valid service/category assignment, positive price and duration, schedule validation, leave overlap with a booked appointment, inactive staff.
+## Code ownership
+- backend/providers/schema.ts: provider profile, skills, pricing, location and working schedule.
+- backend/providers/provider.controller.ts: public directory and authenticated provider profile/statistics APIs.
+- backend/providers/provider.service.ts: filtering, ratings, profile ownership, schedule protection and statistics.
+- frontend/directory.tsx: homepage, search/category filters, multi-profile comparison and recommendation results.
+- frontend/provider-detail.tsx and dashboard.tsx: professional detail, provider edit form and stats.
 
-Routes: /register-salon, /dashboard/[salonId], /dashboard/[salonId]/services, /dashboard/[salonId]/staff, /dashboard/[salonId]/clients. Implement components here; root app/ files wire routes.
-
-Dependencies: Bilal's authentication/membership guard. Hashim reads approved catalog and schedules for availability. Schedule and leave changes must coordinate using the same staff-row lock protocol as booking, rejecting conflicts with active appointments. Hashim owns appointment calendar and cancellation, Shahab owns salon management.
-
-## Claude viva/whiteboard prompt
-
-Teach me the full-stack salon operations domain for a viva. Draw ER relationships for salons, memberships, categories, services, staff, staff_services, weekly_shifts and time_off. Trace POST /salons through Next.js form, Zod, authenticated NestJS controller, injected service, transaction creating salon and owner membership, and Drizzle database query. Trace adding a service at runtime and assigning staff qualifications without changing application code. Explain recurring weekly shifts versus date-specific time-off, foreign keys, many-to-many relationships, multi-tenant permissions, public vs private catalog, and why leave must not invalidate existing bookings. Distinguish planned features from implemented code. Include ten viva questions and short answers, plus tests for cross-tenant authorization.
+## Claude whiteboard prompt
+Draw the marketplace directory's full request-response flow with Next.js filters, REST query parameters, NestJS controller, Zod, injected ProviderService and parameterized Drizzle filters. Explain how category/city/skills/rating/budget are matched, how completed-service review averages are calculated, and how side-by-side comparison composes returned data. Draw provider-to-user foreign keys, provider dashboard statistics, editable working days and time interval, preventing schedule changes when future jobs exist. Show integrations with Hashim's request/booking tables and Bilal's auth and recommendation API. Include 10 viva questions and testing checklist.

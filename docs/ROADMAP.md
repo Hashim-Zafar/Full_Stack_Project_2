@@ -1,39 +1,18 @@
-# Implementation sequence and viva workflow
+# Local marketplace test plan
 
-## Phase 1: foundation
-- [x] One repository, three member folders, shared application entrypoints.
-- [x] Next.js and NestJS startup and health check.
-- [ ] Agree domain boundaries, MVP assumptions, and API contracts.
+## Implemented vertical slices
 
-## Phase 2: data and identity
-- [ ] All members agree schema, foreign keys and ownership.
-- [ ] Configure shared Drizzle connection/migrations and Supabase project locally.
-- [ ] Bilal: Google OAuth, server verification, profile and membership guard.
-- [ ] Shahab: salon registration and owner role, catalog, staff and seed schedule.
-- [ ] Hashim: bookings schema and availability unit tests with seeded data.
-- [ ] Each owner documents the request-to-database flow.
+1. Public API, PostgreSQL-backed provider directory, profile search/filter/compare.
+2. Customer/provider role authentication, local demo accounts and optional Google OAuth.
+3. Request, quotation, accept, schedule/reschedule, simulated payment, complete/cancel.
+4. Request-specific messaging and public verified reviews with owner response.
+5. Provider profile, work schedule and dashboard.
+6. Personalized recommendations with configurable Haiku ranking and deterministic fallback.
 
-## Phase 3: vertical slices
-- [ ] Shahab: complete manage salon -> services -> staff qualifications -> weekly shifts -> leave.
-- [ ] Bilal: complete login -> search -> salon details (public catalog).
-- [ ] Hashim: complete cart -> availability -> checkout with double-booking prevention.
-- [ ] Integrate and test using one shared demo salon and two separate customer accounts.
+## Verification
 
-## Phase 4: booking lifecycle and polish
-- [ ] Hashim: appointment history, calendar, status updates, cancellation from both sides, outbox/Resend.
-- [ ] Bilal: platform-only chatbot, tests for prompt injection, reviews and favorites only if core flows are stable.
-- [ ] Shahab: tenant dashboard metrics and client directory.
-- [ ] Integration tests: tenant isolation, concurrent bookings, schedule edits, cancellations, email failure, validation.
-- [ ] Original responsive UI and demonstration seed data.
+Run npm test for the HTTP workflow tests against an isolated PGlite database. The test suite checks server-side ownership, forbidden actions, quotation, concurrency, message privacy, idempotent simulated payments, reviews, cancellation and rating aggregation. Run npm run typecheck and npm run build before merging. The local demo data is entirely fictional.
 
-## Stretch only after reliable MVP
-- Appointment reminders, reschedule, waitlist, reviews/favorites if not in MVP.
-- Exclude payments, POS, payroll, inventory, subscription billing, multi-location, group bookings and advanced analytics from the lab scope.
+## Whiteboard prompt: overall architecture
 
-## Shared workflow
-
-Use a branch per feature; use the member folder for feature code and coordinate shared entrypoint/schema edits. Each PR includes what was built, what API changed, database migrations if any, test evidence and a short explanation suitable for viva. Integrate incrementally. Never share production credentials in the repo.
-
-## Claude whiteboard prompt — system architecture
-
-Act as a patient full-stack architecture tutor preparing three students for a viva. Create a whiteboard-style diagram and concise notes for an original multi-tenant salon marketplace: one Next.js frontend, one NestJS REST API, Drizzle/Supabase PostgreSQL, Supabase Auth with Google OAuth, Zod, Resend and a read-only Haiku assistant. Draw request flow from browser to route/component to controller to guard/validation to injected service to Drizzle/DB and back. Explain authentication vs authorization, multi-tenancy, why controllers should not contain business logic, and why the frontend must not query privileged data directly. Show feature ownership: Hashim (booking engine), Shahab (salon operations), Bilal (identity/discovery/assistant). Label proposed design separately from implemented code. Include five viva questions with short answers and common pitfalls. Use the repository architecture file as your source of truth and flag assumptions.
+Create a whiteboard-style full-stack viva diagram for SkillHarbor, an original digital marketplace for local service professionals. Show Next.js route wrapper and member frontend, API request with access token, NestJS controller, validation, auth guard, service, Drizzle and PostgreSQL. Explain the customer/provider roles, domain boundaries, relational ER diagram, exact request state transitions, booking concurrency, messaging privacy, simulated payment ledger and completed-request review validation. Draw a second diagram for deterministic recommendation score and optional Haiku reranking with constrained results. Include 10 viva questions and short answers. Clearly label local demo mode versus real Supabase/Google OAuth. Use docs/ARCHITECTURE.md as the project reference.

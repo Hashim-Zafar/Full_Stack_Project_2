@@ -1,3 +1,3 @@
 # Shared infrastructure
 
-This folder will contain the single Drizzle database connection, schema export and reusable non-domain validation/error utilities. Feature schemas, controllers, services and frontend components remain in the three member folders. Avoid putting booking, salon or marketplace business logic here. All members coordinate changes to this directory, app/, server/, and dependency manifests.
+One PostgreSQL database and migration set: shared/db/schema.ts exports the domain-owned tables. shared/db/database.ts selects a Supabase-compatible postgres-js connection or development-only embedded PGlite. shared/db/seed.ts inserts fictional profiles only into the latter. Shared frontend types, REST client, UI primitives and Zod request parser avoid copy-paste. Feature business logic stays in each member's folder.
