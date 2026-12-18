@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": false,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [{"name": "next"}]
+  },
+  "include": ["next-env.d.ts", "app/**/*.ts", "app/**/*.tsx", "Hashim/frontend/**/*.ts", "Hashim/frontend/**/*.tsx", "Shahab/frontend/**/*.ts", "Shahab/frontend/**/*.tsx", "Bilal/frontend/**/*.ts", "Bilal/frontend/**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
+  "exclude": ["node_modules", "dist", "server", "**/backend/**"]
+}
