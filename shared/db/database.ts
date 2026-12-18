@@ -14,17 +14,28 @@ import { MIGRATIONS_SCHEMA } from './namespace';
 
 export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;
 export const DB = Symbol('DB');
-export const demoEnabled = () => process.env.DEMO_MODE === 'true' && process.env.NODE_ENV !== 'production' && !process.env.DATABASE_URL;
-const migrationOptions = { migrationsFolder: resolve('drizzle'), migrationsSchema: MIGRATIONS_SCHEMA, migrationsTable: '__drizzle_migrations' };
+export const demoEnabled = () =>
+  process.env.DEMO_MODE === 'true' &&
+  process.env.NODE_ENV !== 'production' &&
+  !process.env.DATABASE_URL;
+const migrationOptions = {
+  migrationsFolder: resolve('drizzle'),
+  migrationsSchema: MIGRATIONS_SCHEMA,
+  migrationsTable: '__drizzle_migrations',
+};
 function connection(url: string, max = 10) {
   return postgres(url, { prepare: false, max, connect_timeout: 10, ...databaseTls(url) });
 }
 export async function migrateDatabase(url: string) {
   const migrationUrl = url;
-  if (new URL(migrationUrl).port === '6543') throw new Error('Use DIRECT_DATABASE_URL (direct/session pooler) for migrations.');
+  if (new URL(migrationUrl).port === '6543')
+    throw new Error('Use DIRECT_DATABASE_URL (direct/session pooler) for migrations.');
   const migrationClient = connection(migrationUrl, 1);
-  try { await migrate(drizzle(migrationClient, { schema }), migrationOptions); }
-  finally { await migrationClient.end(); }
+  try {
+    await migrate(drizzle(migrationClient, { schema }), migrationOptions);
+  } finally {
+    await migrationClient.end();
+  }
 }
 
 @Injectable()
@@ -42,7 +53,8 @@ class Connection implements OnApplicationShutdown {
       this.close = () => client.end();
       this.db = database as unknown as Database;
     } else {
-      if (!demoEnabled()) throw new Error('Set DATABASE_URL, or enable DEMO_MODE=true in a development environment.');
+      if (!demoEnabled())
+        throw new Error('Set DATABASE_URL, or enable DEMO_MODE=true in a development environment.');
       const client = new PGlite(process.env.DEMO_DB_PATH || 'memory://');
       const database = localDrizzle(client, { schema });
       this.close = () => client.close();
@@ -52,14 +64,17 @@ class Connection implements OnApplicationShutdown {
     }
     return this;
   }
-  async onApplicationShutdown() { await this.close?.(); }
+  async onApplicationShutdown() {
+    await this.close?.();
+  }
 }
 @Global()
 @Module({
   providers: [
     { provide: Connection, useFactory: async () => new Connection().init() },
     { provide: DB, useFactory: (connection: Connection) => connection.db, inject: [Connection] },
-  ], exports: [DB],
+  ],
+  exports: [DB],
 })
 export class DatabaseModule {}
 export const InjectDb = () => Inject(DB);

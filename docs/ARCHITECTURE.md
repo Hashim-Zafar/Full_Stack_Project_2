@@ -1,87 +1,42 @@
-# SkillHarbor architecture
+# Bloom architecture
 
-## System boundaries
+Next.js renders a client-side app under one route. A shared session provider manages the Supabase browser client. NestJS verifies bearer tokens, reads the profile and checks ownership on the server. Zod validates JSON before Drizzle queries PostgreSQL. Supabase Auth and PostgreSQL have separate responsibilities. No browser has database credentials.
 
-```mermaid
-flowchart TD
-  C[Customer or provider] --> W[Next.js App Router]
-  W --> A[Supabase Auth / Google OAuth]
-  W -->|REST JSON and bearer token| N[NestJS controllers]
-  N --> V[AuthGuard and Zod]
-  V --> H[Hashim: request engine]
-  V --> S[Shahab: provider marketplace]
-  V --> B[Bilal: identity and engagement]
-  H --> D[(PostgreSQL via Drizzle)]
-  S --> D
-  B --> D
-  B --> L[Optional Haiku reranking]
-```
+## Request paths
 
-One Next.js application and one NestJS modular monolith. Root app/ contains thin route wrappers, each importing the corresponding member UI. Members own their database definitions. shared/db/schema.ts re-exports all tables for Drizzle migration generation. Tables and enums live in the skillharbor PostgreSQL schema; migration history lives in skillharbor_migrations, separate from any existing public tables or other applications.
+Every path below starts with /api. Public endpoints include health, salon discovery, slot preview and local help. Demo login only works with the embedded development database.
 
-## Database ERD
-
-```mermaid
-erDiagram
-  USERS ||--o| PROVIDERS : owns
-  USERS ||--o{ SERVICE_REQUESTS : customer
-  PROVIDERS ||--o{ SERVICE_REQUESTS : receives
-  SERVICE_REQUESTS ||--o| SIMULATED_PAYMENTS : records
-  SERVICE_REQUESTS ||--o{ MESSAGES : contains
-  USERS ||--o{ MESSAGES : sends
-  SERVICE_REQUESTS ||--o| REVIEWS : earns
-  PROVIDERS ||--o{ REVIEWS : receives
-  USERS ||--o{ PROVIDER_INTERESTS : views
-  PROVIDERS ||--o{ PROVIDER_INTERESTS : viewed
-```
-
-Roles are customer/provider; a provider account owns one editable profile; only activated profiles are visible. Requests link customer and provider, and store quote amount, duration, actual appointment times and lifecycle status. Quote revisions are permitted until acceptance. Payments are simulation-only, one ledger record per request. Ratings are aggregated from completed-service reviews. A review is unique per completed request and can be replied to by the assigned provider.
-
-## Request state machine
-
-```mermaid
-stateDiagram-v2
-  [*] --> requested: customer submits
-  requested --> quoted: provider sets price and duration
-  quoted --> quoted: provider revises
-  quoted --> accepted: customer accepts
-  accepted --> scheduled: customer selects valid slot
-  scheduled --> scheduled: customer reschedules
-  scheduled --> completed: provider completes after simulated payment
-  requested --> cancelled
-  quoted --> cancelled
-  accepted --> cancelled
-  scheduled --> cancelled: simulated refund if paid
-  completed --> [*]
-  cancelled --> [*]
-```
-
-Appointments use Pakistan Standard Time for weekly working hours and UTC instants in PostgreSQL. Start candidates advance by 30 minutes; durations 30–480 minutes are in 30-minute increments. Intervals are half-open. Booking transactions lock the request, provider row and customer row, re-evaluate availability and reject unavailable slots. Provider schedule edits hold the same provider lock and refuse changes while future appointments exist. All writes go through the owned NestJS modules. Completed and cancelled requests no longer occupy future slots; the lab demo permits the provider to mark a scheduled paid job complete without waiting for its start time. A production version should enforce actual service completion rules. For broader time zones add IANA zone per provider.
-
-## API surface
-
-All paths begin /api.
-
-| Owner | Method and path | Purpose |
+| Path | Method | Access and purpose |
 | --- | --- | --- |
-| Bilal | POST /auth/demo; GET /auth/me; POST /auth/profile | Local demo session, verified identity, onboarding |
-| Shahab | GET /providers; GET /providers/categories; GET /providers/:id | Public catalog and filters |
-| Shahab | GET /providers/me; PUT /providers/me; GET /providers/me/stats | Provider profile and dashboard |
-| Hashim | GET /requests; POST /requests; GET /requests/:id | Owned request list/detail, customer creates request |
-| Hashim | POST /requests/:id/quote; POST /requests/:id/accept | Provider quote and customer acceptance |
-| Hashim | GET /requests/:id/availability; POST /requests/:id/schedule | Valid availability and scheduling |
-| Hashim | POST /requests/:id/pay; POST /requests/:id/complete; POST /requests/:id/cancel | Simulate payment, service completion, cancellation/refund |
-| Bilal | GET/POST /requests/:id/messages | Participant-only persisted message thread |
-| Bilal | GET /providers/:id/reviews; POST /requests/:id/review; POST /reviews/:id/reply | Completed-service reviews and provider response |
-| Bilal | POST /providers/:id/view; POST /recommendations | Record authenticated customer interest and personalized recommendations |
+| /auth/demo | POST | Local signed development token |
+| /auth/me, /auth/profile | GET, POST respectively | Verified identity and first role creation |
+| /salons | GET | Public menus, specialist skills, ratings and reviews |
+| /studio, /studio/:id | GET and POST on collection, PUT on item | Owned salon details, publishing and versioned updates |
+| /appointments/slots | POST | Public preview of sequential services |
+| /appointments/move-slots | POST | Customer preview excluding their original booking |
+| /appointments | GET, POST | Personal history, new booking or move with an existing visit ID |
+| /appointments/:id/status | POST | Participant cancellation or owner completion |
+| /favorites, /favorites/:id | GET on collection, POST and DELETE on item | Private saved salons |
+| /reviews/:id, /reviews/:id/reply | POST | Completed booking customer and salon owner respectively |
+| /help, /assistant | POST | Public local help and authenticated optional ranking |
 
-## Security
+## Data model
 
-- Supabase verifies OAuth-issued access tokens with getUser(token) before requests enter protected business workflows.
-- Customer/provider profile role and resource ownership are checked in the backend; user ID is derived from the token, not request input.
-- The production database is only accessed by NestJS using a server-only database URL. RLS is enabled with no public business-table policies; direct anon/authenticated access is revoked.
-- Zod handles server-side validation. Query values are parameterized through Drizzle. Unique constraints protect payment and review duplication.
-- Demo tokens are signed with an ephemeral secret and allowed only in local non-production PGlite mode. They authenticate fixed fictional accounts, not real accounts.
-- No real payment provider, bank details, payment card fields, or fund movement.
-- AI receives structured preferences and public catalog metadata only; its result must contain exactly the supplied IDs; invalid or failed output falls back to deterministic matching. Rate limiting is per process and user; a production deployment should use global rate limiting.
-- Messages are request-participant scoped. Frontend polls every four seconds rather than WebSockets. HTTPS, abuse moderation and broader production operational controls are deployment work.
+The bloom schema has six tables. RLS is enabled without public policies. The API uses the private database owner connection and enforces authorization. Keep bloom outside the exposed Data API schemas.
+
+- users maps an auth UUID to a name and a single role. A provider can own many salons. A customer can have many bookings.
+- salons stores a version UUID and validated JSONB containing a menu and team. Each specialist has categories, seven weekday shifts starting on Sunday, and dated absences. The entire catalog changes in one transaction. Whole-row updates simplify consistency but serialize writes within a salon.
+- bookings references a customer and salon. The segments JSONB stores names, prices, categories, specialist IDs and minute boundaries as booked. Later catalog edits leave history intact. The API checks nested IDs because JSONB does not provide foreign keys for them.
+- reviews uses the booking ID as the primary key. favorites uses the customer and salon IDs together. mail stores pending outbound email and retry state.
+
+## Booking walkthrough
+
+If the first service runs 10:00–10:45 and the next runs 10:45–11:45, the second technician may finish another visit at 10:45. A break beginning at 11:30 blocks the combination. Intervals overlap when each starts before the other ends. A confirmed or completed segment blocks the same worker. Cancellation releases that time.
+
+A preview never reserves a slot. Confirmation takes a salon row lock, reads reservations again, validates the catalog version and reconstructs all segments. A conflicting write returns HTTP 409. Moving an upcoming appointment excludes only the authenticated customer's own original row and updates it in the same transaction. The new price follows the current menu. Failed moves retain the original booking. Owner catalog edits use the same salon lock and check existing reservations against new schedules.
+
+A confirmed visit can be cancelled before its end by either party with a reason. The owner can mark it completed after the end. Completed and cancelled states are terminal. The server queues two confirmation or reschedule emails and one cancellation email to the other participant. Network calls happen after commit. A database rollback also rolls back the email inserts.
+
+## Assistant boundary
+
+An anchored parser recognises a small set of help topics and supported service searches. The server filters by category, city and budget. Haiku only receives candidate IDs, categories, duration, price and optional numeric budget. Returned IDs must be a permutation of the selected candidates. The UI displays local text from the catalog. The assistant has no booking, email or account tools. Missing credentials, timeouts and invalid responses fall back to a price sort. A process-local request cap limits provider calls.

@@ -9,10 +9,10 @@ async function main() {
     return;
   }
   await migrateDatabase(url);
-  console.log('SkillHarbor migrations applied.');
+  console.log('Bloom migrations applied.');
 }
 
-main().catch(error => {
+main().catch((error) => {
   console.error('Migration failed:', error.cause?.code || error.code || error.name);
   process.exitCode = 1;
 });

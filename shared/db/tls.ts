@@ -9,6 +9,7 @@ export function databaseTls(url: string, file = process.env.SUPABASE_CA_FILE) {
   if (!file && !existsSync(path)) return { ssl: 'verify-full' as const };
   // X509Certificate accepts PEM or binary DER. Only trust this CA for Supabase Postgres.
   const root = new X509Certificate(readFileSync(path));
-  if (!root.ca) throw new Error('Expected a server root CA certificate from Supabase Database Settings.');
+  if (!root.ca)
+    throw new Error('Expected a server root CA certificate from Supabase Database Settings.');
   return { ssl: { ca: root.toString(), rejectUnauthorized: true } };
 }

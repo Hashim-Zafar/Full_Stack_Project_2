@@ -18,7 +18,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "ts-node --project tsconfig.server.json server/migrate.ts",
     "test": "npm run build:api && node --test tests/*.test.cjs",
-    "db:check": "node scripts/db-check.cjs"
+    "db:check": "node scripts/db-check.cjs",
+    "demo": "node scripts/demo.cjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",

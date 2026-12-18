@@ -1,12 +1,12 @@
 {
-  "id": "1c25c1db-6345-4b12-84dc-b88f76b3aca9",
+  "id": "2618a4cd-52aa-44b1-8c01-b1b874ec3e3c",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "skillharbor.users": {
+    "bloom.users": {
       "name": "users",
-      "schema": "skillharbor",
+      "schema": "bloom",
       "columns": {
         "id": {
           "name": "id",
@@ -23,7 +23,7 @@
         "role": {
           "name": "role",
           "type": "user_role",
-          "typeSchema": "skillharbor",
+          "typeSchema": "bloom",
           "primaryKey": false,
           "notNull": true
         },
@@ -43,404 +43,32 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "skillharbor.providers": {
-      "name": "providers",
-      "schema": "skillharbor",
+    "bloom.favorites": {
+      "name": "favorites",
+      "schema": "bloom",
       "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "user_id": {
-          "name": "user_id",
+        "customer": {
+          "name": "customer",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "name": {
-          "name": "name",
-          "type": "varchar(120)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "category": {
-          "name": "category",
-          "type": "varchar(70)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "city": {
-          "name": "city",
-          "type": "varchar(80)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "bio": {
-          "name": "bio",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "skills": {
-          "name": "skills",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'[]'::jsonb"
-        },
-        "rate": {
-          "name": "rate",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "experience": {
-          "name": "experience",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "working_days": {
-          "name": "working_days",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'[1,2,3,4,5,6]'::jsonb"
-        },
-        "start_hour": {
-          "name": "start_hour",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 9
-        },
-        "end_hour": {
-          "name": "end_hour",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 17
-        },
-        "active": {
-          "name": "active",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "providers_search_idx": {
-          "name": "providers_search_idx",
-          "columns": [
-            {
-              "expression": "category",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "city",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "active",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "providers_user_id_users_id_fk": {
-          "name": "providers_user_id_users_id_fk",
-          "tableFrom": "providers",
-          "tableTo": "users",
-          "schemaTo": "skillharbor",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "providers_user_id_unique": {
-          "name": "providers_user_id_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "user_id"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {
-        "providers_rate_positive": {
-          "name": "providers_rate_positive",
-          "value": "\"skillharbor\".\"providers\".\"rate\" > 0"
-        },
-        "providers_hours_valid": {
-          "name": "providers_hours_valid",
-          "value": "\"skillharbor\".\"providers\".\"start_hour\" >= 0 and \"skillharbor\".\"providers\".\"end_hour\" <= 24 and \"skillharbor\".\"providers\".\"start_hour\" < \"skillharbor\".\"providers\".\"end_hour\""
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "skillharbor.simulated_payments": {
-      "name": "simulated_payments",
-      "schema": "skillharbor",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "request_id": {
-          "name": "request_id",
+        "salon": {
+          "name": "salon",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
-        },
-        "amount": {
-          "name": "amount",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "payment_status",
-          "typeSchema": "skillharbor",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'simulated_paid'"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
         }
       },
       "indexes": {},
       "foreignKeys": {
-        "simulated_payments_request_id_service_requests_id_fk": {
-          "name": "simulated_payments_request_id_service_requests_id_fk",
-          "tableFrom": "simulated_payments",
-          "tableTo": "service_requests",
-          "schemaTo": "skillharbor",
-          "columnsFrom": [
-            "request_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "simulated_payments_request_id_unique": {
-          "name": "simulated_payments_request_id_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "request_id"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {
-        "payments_amount_positive": {
-          "name": "payments_amount_positive",
-          "value": "\"skillharbor\".\"simulated_payments\".\"amount\" > 0"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "skillharbor.service_requests": {
-      "name": "service_requests",
-      "schema": "skillharbor",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "customer_id": {
-          "name": "customer_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "provider_id": {
-          "name": "provider_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "title": {
-          "name": "title",
-          "type": "varchar(160)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "description": {
-          "name": "description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "budget": {
-          "name": "budget",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "request_status",
-          "typeSchema": "skillharbor",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'requested'"
-        },
-        "quote_amount": {
-          "name": "quote_amount",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "quote_note": {
-          "name": "quote_note",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "duration_minutes": {
-          "name": "duration_minutes",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "start_at": {
-          "name": "start_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "end_at": {
-          "name": "end_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "cancellation_reason": {
-          "name": "cancellation_reason",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "requests_customer_idx": {
-          "name": "requests_customer_idx",
-          "columns": [
-            {
-              "expression": "customer_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "status",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "requests_provider_idx": {
-          "name": "requests_provider_idx",
-          "columns": [
-            {
-              "expression": "provider_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "status",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "start_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "service_requests_customer_id_users_id_fk": {
-          "name": "service_requests_customer_id_users_id_fk",
-          "tableFrom": "service_requests",
+        "favorites_customer_users_id_fk": {
+          "name": "favorites_customer_users_id_fk",
+          "tableFrom": "favorites",
           "tableTo": "users",
-          "schemaTo": "skillharbor",
+          "schemaTo": "bloom",
           "columnsFrom": [
-            "customer_id"
+            "customer"
           ],
           "columnsTo": [
             "id"
@@ -448,94 +76,13 @@
           "onDelete": "no action",
           "onUpdate": "no action"
         },
-        "service_requests_provider_id_providers_id_fk": {
-          "name": "service_requests_provider_id_providers_id_fk",
-          "tableFrom": "service_requests",
-          "tableTo": "providers",
-          "schemaTo": "skillharbor",
+        "favorites_salon_salons_id_fk": {
+          "name": "favorites_salon_salons_id_fk",
+          "tableFrom": "favorites",
+          "tableTo": "salons",
+          "schemaTo": "bloom",
           "columnsFrom": [
-            "provider_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "requests_budget_positive": {
-          "name": "requests_budget_positive",
-          "value": "\"skillharbor\".\"service_requests\".\"budget\" > 0"
-        },
-        "requests_quote_positive": {
-          "name": "requests_quote_positive",
-          "value": "\"skillharbor\".\"service_requests\".\"quote_amount\" is null or \"skillharbor\".\"service_requests\".\"quote_amount\" > 0"
-        },
-        "requests_times_valid": {
-          "name": "requests_times_valid",
-          "value": "(\"skillharbor\".\"service_requests\".\"start_at\" is null and \"skillharbor\".\"service_requests\".\"end_at\" is null) or (\"skillharbor\".\"service_requests\".\"start_at\" is not null and \"skillharbor\".\"service_requests\".\"end_at\" is not null and \"skillharbor\".\"service_requests\".\"start_at\" < \"skillharbor\".\"service_requests\".\"end_at\")"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "skillharbor.provider_interests": {
-      "name": "provider_interests",
-      "schema": "skillharbor",
-      "columns": {
-        "customer_id": {
-          "name": "customer_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "provider_id": {
-          "name": "provider_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "views": {
-          "name": "views",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "provider_interests_customer_id_users_id_fk": {
-          "name": "provider_interests_customer_id_users_id_fk",
-          "tableFrom": "provider_interests",
-          "tableTo": "users",
-          "schemaTo": "skillharbor",
-          "columnsFrom": [
-            "customer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "provider_interests_provider_id_providers_id_fk": {
-          "name": "provider_interests_provider_id_providers_id_fk",
-          "tableFrom": "provider_interests",
-          "tableTo": "providers",
-          "schemaTo": "skillharbor",
-          "columnsFrom": [
-            "provider_id"
+            "salon"
           ],
           "columnsTo": [
             "id"
@@ -545,11 +92,11 @@
         }
       },
       "compositePrimaryKeys": {
-        "provider_interests_customer_id_provider_id_pk": {
-          "name": "provider_interests_customer_id_provider_id_pk",
+        "favorites_customer_salon_pk": {
+          "name": "favorites_customer_salon_pk",
           "columns": [
-            "customer_id",
-            "provider_id"
+            "customer",
+            "salon"
           ]
         }
       },
@@ -558,9 +105,61 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "skillharbor.messages": {
-      "name": "messages",
-      "schema": "skillharbor",
+    "bloom.reviews": {
+      "name": "reviews",
+      "schema": "bloom",
+      "columns": {
+        "booking": {
+          "name": "booking",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "stars": {
+          "name": "stars",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "comment": {
+          "name": "comment",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reply": {
+          "name": "reply",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "reviews_booking_bookings_id_fk": {
+          "name": "reviews_booking_bookings_id_fk",
+          "tableFrom": "reviews",
+          "tableTo": "bookings",
+          "schemaTo": "bloom",
+          "columnsFrom": [
+            "booking"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "bloom.bookings": {
+      "name": "bookings",
+      "schema": "bloom",
       "columns": {
         "id": {
           "name": "id",
@@ -569,44 +168,83 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "request_id": {
-          "name": "request_id",
+        "salon": {
+          "name": "salon",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "sender_id": {
-          "name": "sender_id",
+        "customer": {
+          "name": "customer",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "body": {
-          "name": "body",
+        "name": {
+          "name": "name",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "date": {
+          "name": "date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "segments": {
+          "name": "segments",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "now()"
+          "default": "'confirmed'"
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
-        "messages_request_idx": {
-          "name": "messages_request_idx",
+        "day": {
+          "name": "day",
           "columns": [
             {
-              "expression": "request_id",
+              "expression": "salon",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             },
             {
-              "expression": "created_at",
+              "expression": "date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "client": {
+          "name": "client",
+          "columns": [
+            {
+              "expression": "customer",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -619,13 +257,13 @@
         }
       },
       "foreignKeys": {
-        "messages_request_id_service_requests_id_fk": {
-          "name": "messages_request_id_service_requests_id_fk",
-          "tableFrom": "messages",
-          "tableTo": "service_requests",
-          "schemaTo": "skillharbor",
+        "bookings_salon_salons_id_fk": {
+          "name": "bookings_salon_salons_id_fk",
+          "tableFrom": "bookings",
+          "tableTo": "salons",
+          "schemaTo": "bloom",
           "columnsFrom": [
-            "request_id"
+            "salon"
           ],
           "columnsTo": [
             "id"
@@ -633,13 +271,13 @@
           "onDelete": "no action",
           "onUpdate": "no action"
         },
-        "messages_sender_id_users_id_fk": {
-          "name": "messages_sender_id_users_id_fk",
-          "tableFrom": "messages",
+        "bookings_customer_users_id_fk": {
+          "name": "bookings_customer_users_id_fk",
+          "tableFrom": "bookings",
           "tableTo": "users",
-          "schemaTo": "skillharbor",
+          "schemaTo": "bloom",
           "columnsFrom": [
-            "sender_id"
+            "customer"
           ],
           "columnsTo": [
             "id"
@@ -654,9 +292,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "skillharbor.reviews": {
-      "name": "reviews",
-      "schema": "skillharbor",
+    "bloom.mail": {
+      "name": "mail",
+      "schema": "bloom",
       "columns": {
         "id": {
           "name": "id",
@@ -665,27 +303,15 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "request_id": {
-          "name": "request_id",
-          "type": "uuid",
+        "recipient": {
+          "name": "recipient",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "provider_id": {
-          "name": "provider_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "customer_id": {
-          "name": "customer_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "rating": {
-          "name": "rating",
-          "type": "integer",
+        "subject": {
+          "name": "subject",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         },
@@ -695,73 +321,75 @@
           "primaryKey": false,
           "notNull": true
         },
-        "response": {
-          "name": "response",
-          "type": "text",
+        "attempts": {
+          "name": "attempts",
+          "type": "integer",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": 0
         },
-        "created_at": {
-          "name": "created_at",
+        "due": {
+          "name": "due",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
         }
       },
-      "indexes": {
-        "reviews_provider_idx": {
-          "name": "reviews_provider_idx",
-          "columns": [
-            {
-              "expression": "provider_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "bloom.salons": {
+      "name": "salons",
+      "schema": "bloom",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "owner": {
+          "name": "owner",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data": {
+          "name": "data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "gen_random_uuid()"
         }
       },
+      "indexes": {},
       "foreignKeys": {
-        "reviews_request_id_service_requests_id_fk": {
-          "name": "reviews_request_id_service_requests_id_fk",
-          "tableFrom": "reviews",
-          "tableTo": "service_requests",
-          "schemaTo": "skillharbor",
-          "columnsFrom": [
-            "request_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "reviews_provider_id_providers_id_fk": {
-          "name": "reviews_provider_id_providers_id_fk",
-          "tableFrom": "reviews",
-          "tableTo": "providers",
-          "schemaTo": "skillharbor",
-          "columnsFrom": [
-            "provider_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "reviews_customer_id_users_id_fk": {
-          "name": "reviews_customer_id_users_id_fk",
-          "tableFrom": "reviews",
+        "salons_owner_users_id_fk": {
+          "name": "salons_owner_users_id_fk",
+          "tableFrom": "salons",
           "tableTo": "users",
-          "schemaTo": "skillharbor",
+          "schemaTo": "bloom",
           "columnsFrom": [
-            "customer_id"
+            "owner"
           ],
           "columnsTo": [
             "id"
@@ -771,57 +399,24 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "reviews_request_id_unique": {
-          "name": "reviews_request_id_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "request_id"
-          ]
-        }
-      },
+      "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "review_rating_range": {
-          "name": "review_rating_range",
-          "value": "\"skillharbor\".\"reviews\".\"rating\" between 1 and 5"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     }
   },
   "enums": {
-    "skillharbor.user_role": {
+    "bloom.user_role": {
       "name": "user_role",
-      "schema": "skillharbor",
+      "schema": "bloom",
       "values": [
         "customer",
         "provider"
       ]
-    },
-    "skillharbor.payment_status": {
-      "name": "payment_status",
-      "schema": "skillharbor",
-      "values": [
-        "simulated_paid",
-        "simulated_refunded"
-      ]
-    },
-    "skillharbor.request_status": {
-      "name": "request_status",
-      "schema": "skillharbor",
-      "values": [
-        "requested",
-        "quoted",
-        "accepted",
-        "scheduled",
-        "completed",
-        "cancelled"
-      ]
     }
   },
   "schemas": {
-    "skillharbor": "skillharbor"
+    "bloom": "bloom"
   },
   "sequences": {},
   "roles": {},

@@ -1,3 +1,3 @@
 # Shared infrastructure
 
-One PostgreSQL database and isolated skillharbor schema/migration history: shared/db/schema.ts exports the domain-owned tables. shared/db/database.ts selects a Supabase-compatible postgres-js connection or development-only embedded PGlite. shared/db/seed.ts inserts fictional profiles only into the latter. Shared frontend types, REST client, UI primitives and Zod request parser avoid copy-paste. Feature business logic stays in each member's folder.
+Database connections, migration namespaces, demo fixtures, public configuration, HTTP transport and shared TypeScript contracts live here. Feature routes and UI remain under the three member folders. The application shell in app composes these features and server/app.module.ts registers the API.

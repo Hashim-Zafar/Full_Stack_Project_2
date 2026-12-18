@@ -1,23 +1,130 @@
 import type { Database } from './database';
-import { users, providers } from './schema';
-
-export const DEMO_CUSTOMER = '10000000-0000-4000-8000-000000000001';
-export const DEMO_PROVIDER = '10000000-0000-4000-8000-000000000002';
-const names = [
-  ['Adeel Khan', 'Electricians', 'Islamabad', 'Lighting, wiring and routine electrical service', ['Lighting', 'Electrical repair', 'Maintenance'], 2500, 8],
-  ['Sara Malik', 'Tutors', 'Rawalpindi', 'Patient tutoring in mathematics and computer science', ['Mathematics', 'Computer science', 'Exam preparation'], 1800, 5],
-  ['Zain Ahmed', 'Photographers', 'Islamabad', 'Product, event and portrait photography', ['Photography', 'Editing', 'Events'], 4500, 7],
-  ['Hira Siddiqui', 'Designers', 'Islamabad', 'Brand identity and digital design for local businesses', ['Branding', 'Graphic design', 'UI design'], 3500, 4],
-  ['Usman Ali', 'Mechanics', 'Rawalpindi', 'Vehicle servicing and general diagnostics', ['Vehicle service', 'Diagnostics', 'Maintenance'], 2000, 10],
-  ['Mariam Raza', 'Home Repair', 'Islamabad', 'Home maintenance and repair coordination', ['Home maintenance', 'Fixtures', 'Repairs'], 3000, 6],
-] as const;
+import { users, salons, bookings, reviews } from './schema';
+import { randomUUID as uuid } from 'node:crypto';
+import { Catalog } from '../model';
+export const DEMO_CUSTOMER = '11111111-1111-4111-8111-111111111111';
+export const DEMO_PROVIDER = '22222222-2222-4222-8222-222222222222';
 export async function seedDemo(db: Database) {
-  await db.insert(users).values({ id: DEMO_CUSTOMER, name: 'Demo Customer', role: 'customer' }).onConflictDoNothing();
-  for (const [i, item] of names.entries()) {
-    const [name, category, city, bio, skills, rate, experience] = item;
-    const userId = '10000000-0000-4000-8000-' + String(i + 2).padStart(12, '0');
-    const id = '20000000-0000-4000-8000-' + String(i + 1).padStart(12, '0');
-    await db.insert(users).values({ id: userId, name, role: 'provider' }).onConflictDoNothing();
-    await db.insert(providers).values({ id, userId, name, category, city, bio, skills: [...skills], rate, experience }).onConflictDoNothing();
-  }
+  if ((await db.select().from(salons).limit(1)).length) return;
+  await db.transaction(async (tx) => {
+    await tx
+      .insert(users)
+      .values([
+        { id: DEMO_CUSTOMER, name: 'Ayesha Khan', role: 'customer' },
+        { id: DEMO_PROVIDER, name: 'Sara Malik', role: 'provider' },
+      ])
+      .onConflictDoNothing();
+    const menu: Catalog['services'] = [
+      ['Cut & blow dry', 'Hair', 1800, 45],
+      ['Gel manicure', 'Nails', 2100, 60],
+      ['Hydrating facial', 'Skin', 3200, 60],
+      ['Deep tissue massage', 'Massage', 4200, 60],
+      ['Brow shaping', 'Brows', 700, 20],
+      ['Evening glam', 'Makeup', 5500, 75],
+      ['Full arms', 'Waxing', 1400, 30],
+      ['Beard trim', 'Barber', 900, 20],
+      ['Gloss treatment', 'Hair', 3500, 45],
+    ].map(([name, category, price, duration]) => ({
+      id: uuid(),
+      name: String(name),
+      category: category as Catalog['services'][number]['category'],
+      price: Number(price),
+      duration: Number(duration),
+    }));
+    for (const [i, name] of [
+      'Studio Saffron',
+      'The Willow Spa',
+      'Bare & Polished',
+      'Muse Hair Co.',
+      'Velvet Room',
+      'The Cut House',
+    ].entries()) {
+      const services = [
+        [0, 1, 2, 4, 8],
+        [3, 2, 6],
+        [1, 4, 5],
+        [8, 0, 5],
+        [2, 3, 5, 6],
+        [7, 0, 8],
+      ][i].map((j) => ({ ...menu[j], id: uuid(), price: menu[j].price + i * 150 }));
+      const team = ['Noor', 'Amna', 'Zain'].map((name, j) => ({
+        id: uuid(),
+        name,
+        skills: [
+          ...new Set(services.filter((_, k) => j === 2 || k % 2 === j).map((v) => v.category)),
+        ],
+        hours: Array.from({ length: 7 }, () => ({ start: 600, end: 1200 })),
+        leave: [],
+      }));
+      const data = {
+        name,
+        services,
+        team,
+        about:
+          'A relaxed neighbourhood studio for personal care. Choose a specialist or combine treatments in one visit.',
+        city: ['Islamabad', 'Islamabad', 'Rawalpindi', 'Lahore', 'Lahore', 'Islamabad'][i],
+        address: [
+          'F-7 Markaz',
+          'Bahria Enclave',
+          'Saddar',
+          'Gulberg III',
+          'DHA Phase 5',
+          'F-10 Markaz',
+        ][i],
+        photo:
+          'https://images.unsplash.com/photo-' +
+          [
+            '1560066984-138dadb4c035',
+            '1540555700478-4be289fbecef',
+            '1604654894610-df63bc536371',
+            '1521590832167-7bcbfaa6381f',
+            '1570172619644-dfd03ed5d881',
+            '1585747860715-2ba37e788b70',
+          ][i] +
+          '?w=960&q=80&fit=crop',
+      };
+      const [s] = await tx
+        .insert(salons)
+        .values({ owner: DEMO_PROVIDER, email: 'studio@example.test', data })
+        .returning();
+      const v = services[0];
+      const [b] = await tx
+        .insert(bookings)
+        .values({
+          salon: s.id,
+          name: 'Ayesha Khan',
+          customer: DEMO_CUSTOMER,
+          email: 'client@example.test',
+          date: '2025-01-04',
+          status: 'completed',
+          segments: [
+            {
+              service: v.id,
+              staff: team[0].id,
+              label: v.name,
+              category: v.category,
+              price: v.price,
+              technician: team[0].name,
+              start: 600,
+              end: 600 + v.duration,
+            },
+          ],
+        })
+        .returning();
+      await tx
+        .insert(reviews)
+        .values({
+          booking: b.id,
+          stars: i % 3 === 2 ? 4 : 5,
+          comment: [
+            'Noor took time to understand exactly what I wanted.',
+            'A wonderfully quiet hour.',
+            'Loved the attention to detail.',
+            'My hair feels so soft.',
+            'A very welcoming team.',
+            'Quick and precise.',
+          ][i],
+        });
+    }
+  });
 }

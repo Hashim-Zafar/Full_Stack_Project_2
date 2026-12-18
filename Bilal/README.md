@@ -1,10 +1,5 @@
-# Bilal — Authentication, communication, reviews and recommendations
+# Bilal Nasir · Accounts, discovery and trust
 
-## Code ownership
-- backend/auth/schema.ts and auth.ts: users, roles, Supabase/Google identity verification, local demo token, onboarding and authentication guard.
-- backend/engagement/schema.ts: messages, reviews and provider interests.
-- backend/engagement/engagement.service.ts and engagement.controller.ts: scoped conversations, review verification, provider reply, activity tracking and recommendation scoring/AI reranking.
-- frontend/session.tsx, account.tsx, messages.tsx, reviews.tsx: sign-in/onboarding, account, message UI and reviews.
+Trace Google login from frontend/session.tsx to backend/auth/auth.ts. Follow frontend/discover.tsx and frontend/reviews.tsx to backend/engagement/community.ts. The directory excludes private rosters and emails. Review eligibility comes from completed visits. The assistant in backend/engagement/assistant.ts constrains the question before calling the ranking adapter and validates returned IDs.
 
-## Claude whiteboard prompt
-Create the authentication Google OAuth flow through Supabase and Next.js, bearer token verification in NestJS, identity and fixed role selection. Explain demo-only signed tokens versus real auth, why frontend role checks alone are insufficient, and participant-only message access. Draw message thread data, completed-request review and unique constraint, rating aggregation, provider response ownership. Create a recommendation flow diagram using user criteria, public provider skills, city, rating, budget, prior views and requests; show deterministic weighted scoring followed by optional Haiku rank with exact ID validation, timeout, rate limiting, privacy and safe fallback. Include 10 viva questions and answers.
+Demonstrate saving a favourite, an off-topic question, a budget filter and a duplicate review rejection. Use prompt 4 in [the viva guide](../docs/WHITEBOARD.md).

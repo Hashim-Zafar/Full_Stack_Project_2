@@ -7,7 +7,9 @@ const config: NextConfig = {
   env: {
     NEXT_PUBLIC_SUPABASE_URL: supabase.url,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: supabase.key,
-    NEXT_PUBLIC_DEMO_MODE: process.env.DATABASE_URL ? 'false' : (process.env.NEXT_PUBLIC_DEMO_MODE || 'false'),
+    NEXT_PUBLIC_DEMO_MODE: process.env.DATABASE_URL
+      ? 'false'
+      : process.env.NEXT_PUBLIC_DEMO_MODE || 'false',
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:3001/api',
   },
 };

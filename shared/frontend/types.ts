@@ -1,13 +1,22 @@
 export type Role = 'customer' | 'provider';
-export type Identity = {id:string;name:string;profile:{id:string;name:string;role:Role}|null};
-export type Provider = {id:string;name:string;category:string;city:string;bio:string;skills:string[];rate:number;experience:number;workingDays:number[];startHour:number;endHour:number;rating:number;reviewCount:number};
-export type RequestStatus='requested'|'quoted'|'accepted'|'scheduled'|'completed'|'cancelled';
-export type ServiceRequest={id:string;customerId:string;providerId:string;title:string;description:string;budget:number;status:RequestStatus;quoteAmount:number|null;quoteNote:string|null;durationMinutes:number|null;startAt:string|null;endAt:string|null;cancellationReason:string|null;createdAt:string;updatedAt:string};
-export type Payment={id:string;amount:number;status:'simulated_paid'|'simulated_refunded'};
-export type RequestDetail={request:ServiceRequest;providerName:string;providerUserId:string;customerName:string;category:string;payment:Payment|null};
-export type Review={id:string;rating:number;body:string;response:string|null;customerName:string;createdAt:string};
-export type Message={id:string;senderId:string;senderName:string;body:string;createdAt:string};
-export const money=(n:number)=>'PKR '+n.toLocaleString('en-PK');
-export const dateTime=(d:string)=>new Intl.DateTimeFormat('en-PK',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Karachi'}).format(new Date(d));
-export const localDate=(d=new Date())=>new Date(d.getTime()+5*3600000).toISOString().slice(0,10);
-export const categories=['Electricians','Tutors','Photographers','Designers','Mechanics','Home Repair','Other'];
+export type Identity = {
+  id: string;
+  name: string;
+  profile: { id: string; name: string; role: Role } | null;
+};
+import type { Segment, Catalog } from '../model';
+export type Visit = {
+  id: string;
+  customer: string;
+  salon: string;
+  date: string;
+  name: string;
+  email: string;
+  title?: string;
+  location?: string;
+  segments: Segment[];
+  status: 'confirmed' | 'completed' | 'cancelled';
+  reason: string | null;
+  review: { stars: number; comment: string; reply: string | null } | null;
+};
+export type StudioData = { id: string; version: string; data: Catalog; visits: Visit[] };

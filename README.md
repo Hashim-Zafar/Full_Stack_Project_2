@@ -1,70 +1,55 @@
-# SkillHarbor — Digital Marketplace for Local Service Providers
+# Bloom · Salon booking lab
 
-A full-stack university lab project connecting customers with independent local professionals. Browse electricians, tutors, photographers, designers, mechanics and home-repair providers; compare profiles, request service quotations, schedule appointments, exchange messages, submit reviews and simulate payments.
+A Pakistan-focused salon marketplace built with Next.js, NestJS, Drizzle, PostgreSQL, Supabase Auth and Zod. Customers compare salons, save favourites, combine treatments, book specialists and review completed visits. Owners publish salons and manage service menus, working hours, leave, clients and appointments.
 
-## Run the complete demo
+## Start a local demonstration
 
-Node.js 24 LTS recommended. No external API key or database account is required in demo mode.
+Use Node 22.12+ and npm. Run from the repository root.
 
-```bash
+```sh
 npm ci
-cp .env.example .env
-npm run dev
+npm run demo
 ```
 
-- Web: http://localhost:3000
-- API: http://127.0.0.1:3001/api
-- Health: http://127.0.0.1:3001/api/health
-- Accounts are fictional. On **Sign in**, select Customer or Provider. The provider demo is Adeel Khan (electrician). The embedded PostgreSQL engine PGlite applies the same migrations as the Supabase PostgreSQL deployment. Data persists in .demo-db; restarting the API invalidates old demo tokens (sign in again).
+Open [localhost:3000](http://localhost:3000) after Nest finishes starting. The API listens at [127.0.0.1:3001/api/health](http://127.0.0.1:3001/api/health). The demo command isolates local configuration, uses in-memory PGlite, seeds six fictional salons and discards changes when the API stops. It does not send email or spend AI credits. For persistent local data copy .env.example to .env in a fresh checkout and run npm run dev.
 
-### Demonstration sequence
+1. Sign in as a customer. Choose a salon, select two treatments, choose qualified staff, and confirm a time. Open My visits and reschedule.
+2. Sign out and sign in as salon owner. Select the same salon. Check Bookings and Clients. Under Manage salon, try adding leave across the reserved slot. The API rejects this edit.
+3. Cancel the appointment with a reason. Save the leave again. Return as a customer and check that the affected time is unavailable. Try saving a salon or asking “Find hair in Islamabad under 3000”.
+4. The owner can mark a visit complete after its scheduled end. The customer can then post a review and the owner can reply. Seeded historical visits already have a review.
 
-1. Sign in as Customer; explore providers, filter, compare and request recommendations.
-2. Open Adeel Khan's profile and request a quotation with a title, details and budget.
-3. Switch to Provider from Account. Open Jobs and send a quote with duration and price. Exchange messages.
-4. Switch to Customer, accept the quotation, choose a weekday and an available time, confirm the appointment and simulate payment.
-5. Switch to Provider and mark the job completed. Switch back to Customer to review it.
-6. Review appears on the public profile and affects aggregate rating. The provider may reply. For cancellation, start another service request; cancelling a paid booking records a simulated refund.
-7. Provider dashboard shows jobs, schedule settings and simulated income. No real funds or payment details are collected.
+## Hosted database and OAuth
 
-## Connect Supabase and Google sign-in
+Keep local credentials private. Rotate any password or key that has been shared. Keep the previous project's .env if it exists and edit it in place. Use .env.example as a template. Restart both servers after configuration changes.
 
-Copy your own credentials to a local .env (never commit that file). The application accepts DATABASE_URL for runtime, DIRECT_DATABASE_URL for migrations, SUPABASE_URL, SUPABASE_ANON_KEY (a publishable or legacy anon key), and CORS_ORIGINS (comma-separated origins). Disable demo mode by setting DEMO_MODE=false and NEXT_PUBLIC_DEMO_MODE=false or providing a real DATABASE_URL. You can also use the NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY aliases. Only the publishable/anon key and URL are forwarded into the browser; the database credentials stay server-only.
+- Set DEMO_MODE and NEXT_PUBLIC_DEMO_MODE to false. Use one Supabase project for all connection strings, URL and public key. Set DATABASE_URL to the transaction pooler (6543) and DIRECT_DATABASE_URL to the session pooler or direct connection (5432). URL-encode special password characters. Use the database password. For a pooler use the username displayed by Supabase including the project reference.
+- Configure SUPABASE_URL and SUPABASE_ANON_KEY with a publishable or legacy anon key. Enable Google in Supabase Auth, configure the Google client and secret in Supabase, and add the callback URL shown there to Google. Allow http://localhost:3000/ in Supabase redirect URLs. The first login asks for a name and a permanent customer or owner role. Use separate accounts to test both roles.
+- For a certificate chain error save your project's Supabase database root CA as prod-supabase.cer in the repository root or set SUPABASE_CA_FILE. Keep verification enabled. PostgreSQL 28P01 means authentication failed. Check the credentials and project reference on both URLs.
+- Configure RESEND_API_KEY and RESEND_FROM_EMAIL using a verified sender. The salon inbox is the owner's verified account email. A missing key leaves messages queued. Start one API worker for the lab. Failed deliveries retry with backoff and a stable idempotency key. Inspect bloom.mail for rows with attempts >= 10.
+- Optionally set ANTHROPIC_API_KEY, ANTHROPIC_MODEL and ANTHROPIC_WORKSPACE_ID. Signed-in users with multiple matching services can use Haiku ranking. Guest and demo answers use local rules. The strict grammar supports booking, cancellation, payment, review, registration and category queries with optional city and budget. Unsupported wording may be rejected.
+- Set NEXT_PUBLIC_API_URL and CORS_ORIGINS for deployments. The API binds to loopback for local use and can sit behind a reverse proxy. Public variables are embedded during the web build.
 
-Runtime uses the transaction pooler connection (port 6543); migrations prefer the direct/session pooler URI (5432). Credentials containing reserved URI characters must be URL-encoded. Supabase connections use TLS certificate verification. If the database password was disclosed, rotate it in Supabase before running these commands.
-
-If Node reports `SELF_SIGNED_CERT_IN_CHAIN`, download the server root certificate from Supabase Database Settings and save it as `prod-supabase.cer` next to package.json. Alternatively set `SUPABASE_CA_FILE` to its path in .env. Restart the API. Both runtime and migration connections keep TLS verification enabled.
-
-SkillHarbor uses its own **skillharbor** database schema and **skillharbor_migrations** migration history instead of public tables. The initial migration creates only those namespaces and does not drop, rename or modify unrelated objects, including existing Nailora tables. If you previously ran the original local demo, the older public demo data remains untouched, and the new isolated schema is seeded independently. In real mode no fictional providers are seeded. Review the SQL before applying it and use an empty project if you want fully separate Auth accounts.
-
-```bash
+```sh
 npm run db:check
 npm run db:migrate
 npm run db:check
 npm run dev
 ```
 
-Enable Google in Supabase Auth and configure the Google OAuth client; use the exact callback URL displayed by Supabase in the Google console. Add http://localhost:3000/account to Supabase Auth's redirect URL list. The first real login lets the user choose a role. Providers must create a listing in their dashboard. Do not include database credentials in NEXT_PUBLIC variables or expose the private skillharbor schema via the Data API.
+The first check may report missing tables. Migrations create bloom and bloom_migrations independently of existing SkillHarbor data. A hosted database starts empty. Register a salon as an owner before testing customer discovery.
 
-## AI recommendations
+## Team and viva
 
-Set ANTHROPIC_API_KEY on the server to optionally rerank the five highest scoring catalog results. ANTHROPIC_MODEL defaults to claude-haiku-5-5, which uses low effort, disabled thinking and a 400-output-token limit. Set ANTHROPIC_WORKSPACE_ID if your developer API key requires a workspace. No private messages or client identities are transmitted. The deterministic personalized matching engine works without credentials and clearly identifies the mode. It scores location, skill text, budget, average ratings and past provider views/requests.
+| Member | End-to-end responsibility |
+| --- | --- |
+| [Hashim](Hashim/README.md) | Multi-treatment cart, scheduling, rescheduling, appointment history and email outbox |
+| [Ahmed Shahab](Shahab/README.md) | Salon registration, service menu, workforce, leave, client history and owner reporting |
+| [Bilal Nasir](Bilal/README.md) | Identity, discovery, favourites, verified reviews and restricted assistant |
 
-## Team ownership
+[Whiteboard prompts](docs/WHITEBOARD.md) · [Architecture and APIs](docs/ARCHITECTURE.md)
 
-- **Hashim:** service request lifecycle, quotations, mutually exclusive booking, cancellation/rescheduling, simulated payment and corresponding UI.
-- **Shahab:** provider profiles, working schedules, directory filters, comparison, provider dashboard and corresponding UI.
-- **Bilal:** Supabase/Google authentication, identity/role guards, messaging, verified reviews and AI recommendations, with account and engagement UI.
-- Shared: one NestJS API, one Next.js application, one Drizzle schema/migration set and common infrastructure.
+## Verification and limits
 
-See [Architecture](docs/ARCHITECTURE.md), [Demo and testing](docs/ROADMAP.md), and the individual member READMEs for responsibilities and Claude whiteboard prompts.
+Run npm test for API integration, scheduling boundaries, configuration and mocked external services. Run npm run typecheck and npm run build for both applications. Run npm run db:generate after changing Drizzle definitions and review the SQL, including RLS, before migration.
 
-## Checks
-
-```bash
-npm run typecheck
-npm run build
-npm test
-```
-
-Tests exercise the local PostgreSQL engine and actual NestJS HTTP endpoints. Real Supabase, Google's OAuth configuration, and optional Haiku call require your own credentials and are not covered by the local test suite.
+One cart covers one salon with up to ten sequential treatments, starts every 15 minutes and a 90-day horizon. Hours use Pakistan time. Each specialist has one shift per weekday plus dated breaks or full days off. Customers pay at the salon. The lab does not process cards. Directory filtering and owner history use in-memory lists suited to class-sized datasets. Before a public launch add pagination, distributed rate limits, delivery monitoring, backups and live-provider acceptance testing.
