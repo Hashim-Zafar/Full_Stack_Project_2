@@ -17,7 +17,7 @@ flowchart TD
   B --> L[Optional Haiku reranking]
 ```
 
-One Next.js application and one NestJS modular monolith. Root app/ contains thin route wrappers, each importing the corresponding member UI. Members own their database definitions. shared/db/schema.ts re-exports all tables for Drizzle migration generation.
+One Next.js application and one NestJS modular monolith. Root app/ contains thin route wrappers, each importing the corresponding member UI. Members own their database definitions. shared/db/schema.ts re-exports all tables for Drizzle migration generation. Tables and enums live in the skillharbor PostgreSQL schema; migration history lives in skillharbor_migrations, separate from any existing public tables or other applications.
 
 ## Database ERD
 

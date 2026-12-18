@@ -7,6 +7,7 @@ import { Database, InjectDb, demoEnabled } from '../../../shared/db/database';
 import { DEMO_CUSTOMER, DEMO_PROVIDER } from '../../../shared/db/seed';
 import { parse } from '../../../shared/validation';
 import { users } from './schema';
+import { publicSupabaseConfig } from '../../../shared/config/environment';
 
 export type Profile = typeof users.$inferSelect;
 export type Identity = { id: string; profile: Profile | null; name: string };
@@ -37,8 +38,7 @@ export class AuthService {
         id = claim.id;
       } catch { throw new UnauthorizedException('Demo session expired. Sign in again.'); }
     } else {
-      const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-      const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+      const { url, key } = publicSupabaseConfig();
       if (!url || !key) throw new UnauthorizedException('Sign in is not configured.');
       const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
       const { data, error } = await supabase.auth.getUser(token);

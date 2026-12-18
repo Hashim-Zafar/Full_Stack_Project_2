@@ -1,8 +1,9 @@
-import { pgTable, uuid, varchar, text, integer, boolean, jsonb, timestamp, index, check } from 'drizzle-orm/pg-core';
+import { skillharbor } from '../../../shared/db/namespace';
+import { uuid, varchar, text, integer, boolean, jsonb, timestamp, index, check } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { users } from '../../../Bilal/backend/auth/schema';
 
-export const providers = pgTable('providers', {
+export const providers = skillharbor.table('providers', {
   id: uuid('id').primaryKey().defaultRandom(),
   userId: uuid('user_id').references(() => users.id).notNull().unique(),
   name: varchar('name', { length: 120 }).notNull(),

@@ -29,15 +29,20 @@ npm run dev
 
 ## Connect Supabase and Google sign-in
 
-Create a fresh Supabase project. Use its PostgreSQL connection URL for DATABASE_URL (a session pooler or direct connection that is reachable from your environment); keep it private. Fill NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, disable DEMO_MODE and NEXT_PUBLIC_DEMO_MODE, and set the Google provider in Supabase Auth. Configure Google OAuth redirect in the Google console using the callback URL displayed by Supabase; allow the app's http://localhost:3000/account redirect URL in Supabase Auth for development.
+Copy your own credentials to a local .env (never commit that file). The application accepts DATABASE_URL for runtime, DIRECT_DATABASE_URL for migrations, SUPABASE_URL, SUPABASE_ANON_KEY (a publishable or legacy anon key), and CORS_ORIGINS (comma-separated origins). Disable demo mode by setting DEMO_MODE=false and NEXT_PUBLIC_DEMO_MODE=false or providing a real DATABASE_URL. You can also use the NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY aliases. Only the publishable/anon key and URL are forwarded into the browser; the database credentials stay server-only.
 
-Run `npm run db:migrate` once against the new project. Do not point the migration at a previous salon project or a production database without review. Keep Data API access to internal tables disabled/restricted; the application uses only its NestJS API for business records. Migrations enable RLS and revoke direct anon/authenticated access. Use the application DB owner connection server-side. Never expose credentials in Next.js public variables.
+Runtime uses the transaction pooler connection (port 6543); migrations prefer the direct/session pooler URI (5432). Credentials containing reserved URI characters must be URL-encoded. Supabase connections use TLS certificate verification. If the database password was disclosed, rotate it in Supabase before running these commands.
+
+SkillHarbor uses its own **skillharbor** database schema and **skillharbor_migrations** migration history instead of public tables. The initial migration creates only those namespaces and does not drop, rename or modify unrelated objects, including existing Nailora tables. If you previously ran the original local demo, the older public demo data remains untouched, and the new isolated schema is seeded independently. In real mode no fictional providers are seeded. Review the SQL before applying it and use an empty project if you want fully separate Auth accounts.
 
 ```bash
+npm run db:check
+npm run db:migrate
+npm run db:check
 npm run dev
 ```
 
-With real Google login, users choose customer/provider role at first sign-in (fixed for the account); providers create their own listing. Production does not enable demo sessions or seed demo providers. Set NEXT_PUBLIC_* values before building the web.
+Enable Google in Supabase Auth and configure the Google OAuth client; use the exact callback URL displayed by Supabase in the Google console. Add http://localhost:3000/account to Supabase Auth's redirect URL list. The first real login lets the user choose a role. Providers must create a listing in their dashboard. Do not include database credentials in NEXT_PUBLIC variables or expose the private skillharbor schema via the Data API.
 
 ## AI recommendations
 

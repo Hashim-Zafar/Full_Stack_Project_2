@@ -9,26 +9,41 @@ import postgres from 'postgres';
 import { resolve } from 'node:path';
 import * as schema from './schema';
 import { seedDemo } from './seed';
+import { MIGRATIONS_SCHEMA } from './namespace';
+
 export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;
 export const DB = Symbol('DB');
 export const demoEnabled = () => process.env.DEMO_MODE === 'true' && process.env.NODE_ENV !== 'production' && !process.env.DATABASE_URL;
+const migrationOptions = { migrationsFolder: resolve('drizzle'), migrationsSchema: MIGRATIONS_SCHEMA, migrationsTable: '__drizzle_migrations' };
+function connection(url: string, max = 10) {
+  const host = new URL(url).hostname;
+  const supabase = host.endsWith('.supabase.com') || host.endsWith('.supabase.co');
+  return postgres(url, { prepare: false, max, connect_timeout: 10, ...(supabase ? { ssl: 'verify-full' as const } : {}) });
+}
 @Injectable()
 class Connection implements OnApplicationShutdown {
   db!: Database;
   private close?: () => Promise<unknown>;
   async init() {
     if (process.env.DATABASE_URL) {
-      const client = postgres(process.env.DATABASE_URL, { prepare: false, max: 10 });
+      // Migrations need a direct/session connection, not a transaction pooler.
+      if (process.env.RUN_MIGRATIONS === 'true') {
+        const migrationUrl = process.env.DIRECT_DATABASE_URL || process.env.DATABASE_URL;
+        if (new URL(migrationUrl).port === '6543') throw new Error('Use DIRECT_DATABASE_URL (direct/session pooler) for migrations.');
+        const migrationClient = connection(migrationUrl, 1);
+        try { await migrate(drizzle(migrationClient, { schema }), migrationOptions); }
+        finally { await migrationClient.end(); }
+      }
+      const client = connection(process.env.DATABASE_URL);
       const database = drizzle(client, { schema });
       this.close = () => client.end();
-      if (process.env.RUN_MIGRATIONS === 'true') await migrate(database, { migrationsFolder: resolve('drizzle') });
       this.db = database as unknown as Database;
     } else {
       if (!demoEnabled()) throw new Error('Set DATABASE_URL, or enable DEMO_MODE=true in a development environment.');
       const client = new PGlite(process.env.DEMO_DB_PATH || 'memory://');
       const database = localDrizzle(client, { schema });
       this.close = () => client.close();
-      await localMigrate(database, { migrationsFolder: resolve('drizzle') });
+      await localMigrate(database, migrationOptions);
       this.db = database as unknown as Database;
       await seedDemo(this.db);
     }

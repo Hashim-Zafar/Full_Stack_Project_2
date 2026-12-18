@@ -1,12 +1,12 @@
 {
-  "id": "132f4a9b-e742-4b21-89dd-68a6082a7510",
+  "id": "1c25c1db-6345-4b12-84dc-b88f76b3aca9",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "public.users": {
+    "skillharbor.users": {
       "name": "users",
-      "schema": "",
+      "schema": "skillharbor",
       "columns": {
         "id": {
           "name": "id",
@@ -23,7 +23,7 @@
         "role": {
           "name": "role",
           "type": "user_role",
-          "typeSchema": "public",
+          "typeSchema": "skillharbor",
           "primaryKey": false,
           "notNull": true
         },
@@ -43,9 +43,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.providers": {
+    "skillharbor.providers": {
       "name": "providers",
-      "schema": "",
+      "schema": "skillharbor",
       "columns": {
         "id": {
           "name": "id",
@@ -174,6 +174,7 @@
           "name": "providers_user_id_users_id_fk",
           "tableFrom": "providers",
           "tableTo": "users",
+          "schemaTo": "skillharbor",
           "columnsFrom": [
             "user_id"
           ],
@@ -198,18 +199,18 @@
       "checkConstraints": {
         "providers_rate_positive": {
           "name": "providers_rate_positive",
-          "value": "\"providers\".\"rate\" > 0"
+          "value": "\"skillharbor\".\"providers\".\"rate\" > 0"
         },
         "providers_hours_valid": {
           "name": "providers_hours_valid",
-          "value": "\"providers\".\"start_hour\" >= 0 and \"providers\".\"end_hour\" <= 24 and \"providers\".\"start_hour\" < \"providers\".\"end_hour\""
+          "value": "\"skillharbor\".\"providers\".\"start_hour\" >= 0 and \"skillharbor\".\"providers\".\"end_hour\" <= 24 and \"skillharbor\".\"providers\".\"start_hour\" < \"skillharbor\".\"providers\".\"end_hour\""
         }
       },
       "isRLSEnabled": false
     },
-    "public.simulated_payments": {
+    "skillharbor.simulated_payments": {
       "name": "simulated_payments",
-      "schema": "",
+      "schema": "skillharbor",
       "columns": {
         "id": {
           "name": "id",
@@ -233,7 +234,7 @@
         "status": {
           "name": "status",
           "type": "payment_status",
-          "typeSchema": "public",
+          "typeSchema": "skillharbor",
           "primaryKey": false,
           "notNull": true,
           "default": "'simulated_paid'"
@@ -252,6 +253,7 @@
           "name": "simulated_payments_request_id_service_requests_id_fk",
           "tableFrom": "simulated_payments",
           "tableTo": "service_requests",
+          "schemaTo": "skillharbor",
           "columnsFrom": [
             "request_id"
           ],
@@ -276,14 +278,14 @@
       "checkConstraints": {
         "payments_amount_positive": {
           "name": "payments_amount_positive",
-          "value": "\"simulated_payments\".\"amount\" > 0"
+          "value": "\"skillharbor\".\"simulated_payments\".\"amount\" > 0"
         }
       },
       "isRLSEnabled": false
     },
-    "public.service_requests": {
+    "skillharbor.service_requests": {
       "name": "service_requests",
-      "schema": "",
+      "schema": "skillharbor",
       "columns": {
         "id": {
           "name": "id",
@@ -325,7 +327,7 @@
         "status": {
           "name": "status",
           "type": "request_status",
-          "typeSchema": "public",
+          "typeSchema": "skillharbor",
           "primaryKey": false,
           "notNull": true,
           "default": "'requested'"
@@ -436,6 +438,7 @@
           "name": "service_requests_customer_id_users_id_fk",
           "tableFrom": "service_requests",
           "tableTo": "users",
+          "schemaTo": "skillharbor",
           "columnsFrom": [
             "customer_id"
           ],
@@ -449,6 +452,7 @@
           "name": "service_requests_provider_id_providers_id_fk",
           "tableFrom": "service_requests",
           "tableTo": "providers",
+          "schemaTo": "skillharbor",
           "columnsFrom": [
             "provider_id"
           ],
@@ -465,22 +469,22 @@
       "checkConstraints": {
         "requests_budget_positive": {
           "name": "requests_budget_positive",
-          "value": "\"service_requests\".\"budget\" > 0"
+          "value": "\"skillharbor\".\"service_requests\".\"budget\" > 0"
         },
         "requests_quote_positive": {
           "name": "requests_quote_positive",
-          "value": "\"service_requests\".\"quote_amount\" is null or \"service_requests\".\"quote_amount\" > 0"
+          "value": "\"skillharbor\".\"service_requests\".\"quote_amount\" is null or \"skillharbor\".\"service_requests\".\"quote_amount\" > 0"
         },
         "requests_times_valid": {
           "name": "requests_times_valid",
-          "value": "(\"service_requests\".\"start_at\" is null and \"service_requests\".\"end_at\" is null) or (\"service_requests\".\"start_at\" is not null and \"service_requests\".\"end_at\" is not null and \"service_requests\".\"start_at\" < \"service_requests\".\"end_at\")"
+          "value": "(\"skillharbor\".\"service_requests\".\"start_at\" is null and \"skillharbor\".\"service_requests\".\"end_at\" is null) or (\"skillharbor\".\"service_requests\".\"start_at\" is not null and \"skillharbor\".\"service_requests\".\"end_at\" is not null and \"skillharbor\".\"service_requests\".\"start_at\" < \"skillharbor\".\"service_requests\".\"end_at\")"
         }
       },
       "isRLSEnabled": false
     },
-    "public.provider_interests": {
+    "skillharbor.provider_interests": {
       "name": "provider_interests",
-      "schema": "",
+      "schema": "skillharbor",
       "columns": {
         "customer_id": {
           "name": "customer_id",
@@ -515,6 +519,7 @@
           "name": "provider_interests_customer_id_users_id_fk",
           "tableFrom": "provider_interests",
           "tableTo": "users",
+          "schemaTo": "skillharbor",
           "columnsFrom": [
             "customer_id"
           ],
@@ -528,6 +533,7 @@
           "name": "provider_interests_provider_id_providers_id_fk",
           "tableFrom": "provider_interests",
           "tableTo": "providers",
+          "schemaTo": "skillharbor",
           "columnsFrom": [
             "provider_id"
           ],
@@ -552,9 +558,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.messages": {
+    "skillharbor.messages": {
       "name": "messages",
-      "schema": "",
+      "schema": "skillharbor",
       "columns": {
         "id": {
           "name": "id",
@@ -617,6 +623,7 @@
           "name": "messages_request_id_service_requests_id_fk",
           "tableFrom": "messages",
           "tableTo": "service_requests",
+          "schemaTo": "skillharbor",
           "columnsFrom": [
             "request_id"
           ],
@@ -630,6 +637,7 @@
           "name": "messages_sender_id_users_id_fk",
           "tableFrom": "messages",
           "tableTo": "users",
+          "schemaTo": "skillharbor",
           "columnsFrom": [
             "sender_id"
           ],
@@ -646,9 +654,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.reviews": {
+    "skillharbor.reviews": {
       "name": "reviews",
-      "schema": "",
+      "schema": "skillharbor",
       "columns": {
         "id": {
           "name": "id",
@@ -723,6 +731,7 @@
           "name": "reviews_request_id_service_requests_id_fk",
           "tableFrom": "reviews",
           "tableTo": "service_requests",
+          "schemaTo": "skillharbor",
           "columnsFrom": [
             "request_id"
           ],
@@ -736,6 +745,7 @@
           "name": "reviews_provider_id_providers_id_fk",
           "tableFrom": "reviews",
           "tableTo": "providers",
+          "schemaTo": "skillharbor",
           "columnsFrom": [
             "provider_id"
           ],
@@ -749,6 +759,7 @@
           "name": "reviews_customer_id_users_id_fk",
           "tableFrom": "reviews",
           "tableTo": "users",
+          "schemaTo": "skillharbor",
           "columnsFrom": [
             "customer_id"
           ],
@@ -773,32 +784,32 @@
       "checkConstraints": {
         "review_rating_range": {
           "name": "review_rating_range",
-          "value": "\"reviews\".\"rating\" between 1 and 5"
+          "value": "\"skillharbor\".\"reviews\".\"rating\" between 1 and 5"
         }
       },
       "isRLSEnabled": false
     }
   },
   "enums": {
-    "public.user_role": {
+    "skillharbor.user_role": {
       "name": "user_role",
-      "schema": "public",
+      "schema": "skillharbor",
       "values": [
         "customer",
         "provider"
       ]
     },
-    "public.payment_status": {
+    "skillharbor.payment_status": {
       "name": "payment_status",
-      "schema": "public",
+      "schema": "skillharbor",
       "values": [
         "simulated_paid",
         "simulated_refunded"
       ]
     },
-    "public.request_status": {
+    "skillharbor.request_status": {
       "name": "request_status",
-      "schema": "public",
+      "schema": "skillharbor",
       "values": [
         "requested",
         "quoted",
@@ -809,7 +820,9 @@
       ]
     }
   },
-  "schemas": {},
+  "schemas": {
+    "skillharbor": "skillharbor"
+  },
   "sequences": {},
   "roles": {},
   "policies": {},

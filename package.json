@@ -17,7 +17,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.server.json",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "test": "npm run build:api && node --test tests/*.test.cjs"
+    "test": "npm run build:api && node --test tests/*.test.cjs",
+    "db:check": "node scripts/db-check.cjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",

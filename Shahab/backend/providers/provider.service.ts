@@ -23,8 +23,8 @@ const profileSchema = z.object({
   startHour: z.number().int().min(0).max(23), endHour: z.number().int().min(1).max(24),
   active: z.boolean().default(true),
 }).refine(v => v.startHour < v.endHour, { path:['endHour'], message:'End time must be after start time.' });
-const reviewRating = sql<number>`coalesce((select avg("reviews"."rating") from "reviews" where "reviews"."provider_id" = "providers"."id"), 0)`.mapWith(Number);
-const reviewCount = sql<number>`(select count(*) from "reviews" where "reviews"."provider_id" = "providers"."id")`.mapWith(Number);
+const reviewRating = sql<number>`coalesce((select avg("reviews"."rating") from "skillharbor"."reviews" where "reviews"."provider_id" = "providers"."id"), 0)`.mapWith(Number);
+const reviewCount = sql<number>`(select count(*) from "skillharbor"."reviews" where "reviews"."provider_id" = "providers"."id")`.mapWith(Number);
 const publicFields = {
   id: providers.id, name: providers.name, category: providers.category, city: providers.city,
   bio: providers.bio, skills: providers.skills, rate: providers.rate, experience: providers.experience,

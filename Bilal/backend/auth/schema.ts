@@ -1,7 +1,8 @@
-import { pgTable, pgEnum, uuid, varchar, timestamp } from 'drizzle-orm/pg-core';
+import { skillharbor } from '../../../shared/db/namespace';
+import { uuid, varchar, timestamp } from 'drizzle-orm/pg-core';
 
-export const userRole = pgEnum('user_role', ['customer', 'provider']);
-export const users = pgTable('users', {
+export const userRole = skillharbor.enum('user_role', ['customer', 'provider']);
+export const users = skillharbor.table('users', {
   id: uuid('id').primaryKey(),
   name: varchar('name', { length: 120 }).notNull(),
   role: userRole('role').notNull(),

@@ -3,17 +3,17 @@ import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { z } from 'zod';
 import { AppModule } from './app.module';
+import { allowedOrigins } from '../shared/config/environment';
 
 async function bootstrap() {
   const config = z.object({
     PORT: z.coerce.number().int().min(1).max(65535).default(3001),
-    WEB_ORIGIN: z.url().default('http://localhost:3000'),
   }).parse(process.env);
 
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix('api');
   app.enableShutdownHooks();
-  app.enableCors({ origin: config.WEB_ORIGIN, credentials: true });
+  app.enableCors({ origin: allowedOrigins(), credentials: true });
   await app.listen(config.PORT, '127.0.0.1');
 }
 

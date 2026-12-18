@@ -1,0 +1,25 @@
+require('dotenv/config');
+const postgres = require('postgres');
+const expected = ['users','providers','service_requests','simulated_payments','messages','reviews','provider_interests'];
+async function check(label, url) {
+  if (!url) { console.error(label + ': connection string missing.'); return false; }
+  let client;
+  try {
+    const host = new URL(url).hostname;
+    const remote = host.endsWith('.supabase.com') || host.endsWith('.supabase.co');
+    client = postgres(url, { prepare: false, max: 1, connect_timeout: 8, ...(remote ? {ssl:'verify-full'} : {}) });
+    const schema = await client`select table_name from information_schema.tables where table_schema = 'skillharbor' and table_type = 'BASE TABLE'`;
+    const missing = expected.filter(name => !schema.some(row => row.table_name === name));
+    console.log(label + ': connected. ' + (missing.length ? 'SkillHarbor migration needed (' + missing.length + ' tables not yet present).' : 'All seven SkillHarbor tables are present.'));
+    return true;
+  } catch (error) {
+    // Do not print the connection URL, password or driver details.
+    console.error(label + ': connection failed (' + (error.code || error.name || 'unknown error') + ').');
+    return false;
+  } finally { if (client) await client.end({timeout:2}); }
+}
+(async () => {
+  const runtime = await check('Runtime', process.env.DATABASE_URL);
+  const migration = await check('Migration', process.env.DIRECT_DATABASE_URL || process.env.DATABASE_URL);
+  if (!runtime || !migration) process.exitCode = 1;
+})();
