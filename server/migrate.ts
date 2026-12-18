@@ -9,7 +9,7 @@ async function main() {
     return;
   }
   await migrateDatabase(url);
-  console.log('SkillHarbor migrations applied.');
+  console.log('Velora migrations applied.');
 }
 
 main().catch(error => {

@@ -1,6 +1,9 @@
 import { databaseTls } from './tls';
 import { Global, Inject, Injectable, Module, OnApplicationShutdown } from '@nestjs/common';
-import { PGlite } from '@electric-sql/pglite';
+import { PGlite, type Extension } from '@electric-sql/pglite';
+// The contrib entry point ships CommonJS for `require`, but only ESM typings.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { btree_gist } = require('@electric-sql/pglite/contrib/btree_gist') as { btree_gist: Extension };
 import { drizzle as localDrizzle } from 'drizzle-orm/pglite';
 import { migrate as localMigrate } from 'drizzle-orm/pglite/migrator';
 import { drizzle } from 'drizzle-orm/postgres-js';
@@ -9,10 +12,14 @@ import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import postgres from 'postgres';
 import { resolve } from 'node:path';
 import * as schema from './schema';
-import { seedDemo } from './seed';
+import { seedCategories, seedDemo } from './seed';
 import { MIGRATIONS_SCHEMA } from './namespace';
 
 export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;
+/** A Drizzle transaction handle (same query API as Database). */
+export type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
+/** Anything that can run queries: the root connection or an open transaction. */
+export type Executor = Database | Tx;
 export const DB = Symbol('DB');
 export const demoEnabled = () => process.env.DEMO_MODE === 'true' && process.env.NODE_ENV !== 'production' && !process.env.DATABASE_URL;
 const migrationOptions = { migrationsFolder: resolve('drizzle'), migrationsSchema: MIGRATIONS_SCHEMA, migrationsTable: '__drizzle_migrations' };
@@ -41,9 +48,11 @@ class Connection implements OnApplicationShutdown {
       const database = drizzle(client, { schema });
       this.close = () => client.end();
       this.db = database as unknown as Database;
+      // Categories are platform data, required in every environment.
+      await seedCategories(this.db);
     } else {
       if (!demoEnabled()) throw new Error('Set DATABASE_URL, or enable DEMO_MODE=true in a development environment.');
-      const client = new PGlite(process.env.DEMO_DB_PATH || 'memory://');
+      const client = new PGlite(process.env.DEMO_DB_PATH || 'memory://', { extensions: { btree_gist } });
       const database = localDrizzle(client, { schema });
       this.close = () => client.close();
       await localMigrate(database, migrationOptions);
